@@ -81,14 +81,6 @@ uvicorn drift.server:app --reload
 
 ---
 
-## Ecosystem Role (`kuro` · `sift` · `drift`)
-
-* **`kuro`** — Deterministic Compute & O(1) Reverse Execution
-* **`sift`** — Zero-Copy `mmap` Hybrid Search & Token-Budgeted Context Packing
-* **`drift`** — Local-First Causal State Sync & Quarantined AI Collaboration
-
----
-
 ## Author & License
 
 * **Frendzo Charles Pelagio** — Core Systems Architecture & Engine Implementation
