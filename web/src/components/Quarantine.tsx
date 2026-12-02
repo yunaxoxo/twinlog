@@ -35,7 +35,7 @@ export function Quarantine({ source, replica, writable, onChange }: { source: So
             </span>
             {!c.deletes_row && (
               <span className="mono diff">
-                <del>{show(c.before)}</del> → <ins>{show(c.after)}</ins>
+                <del>{c.before === null ? "(empty)" : show(c.before)}</del> → <ins>{show(c.after)}</ins>
               </span>
             )}
             {writable ? (

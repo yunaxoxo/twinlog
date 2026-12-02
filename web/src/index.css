@@ -110,3 +110,15 @@ button:disabled { color: var(--muted); cursor: not-allowed; }
 .message { margin: 12px 0 0; color: var(--meta); }
 .actions { display: flex; gap: 8px; }
 code { font-family: var(--mono); font-size: 0.8125rem; }
+
+/* Grid children may shrink below their content; long timestamps and links wrap instead of widening the page */
+.shell > *, .pair > * { min-width: 0; }
+.op-what, .op-hlc { overflow-wrap: anywhere; }
+.op[data-current] .op-hlc { color: var(--meta); } /* 4.5:1 on the highlighted row */
+button:disabled, .write input:disabled, .write select:disabled { opacity: 0.5; }
+.form-h { width: 100%; margin: 8px 0 0; font-size: 0.8125rem; font-weight: 600; color: var(--meta); }
+@media (max-width: 640px) {
+  .links li { display: flex; flex-wrap: wrap; align-items: center; }
+  .links li .link-pair { flex: 1 0 100%; }
+  .links li .link-state { flex: 1; }
+}

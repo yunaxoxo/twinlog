@@ -145,7 +145,9 @@ replicas.
 
 ## Lab page
 
-Every replica side by side with its Merkle root (same as the first replica, or differs) and its committed log; the
+Every replica side by side with its Merkle root (same as the first replica, or differs) and its committed log, a
+replica with the same log as its neighbour collapsed to one line and timestamps shown as clock time (the full HLC on
+hover); the
 network, each pair connected or cut, with Cut, Reconnect and Sync, and a form to write a cell as a person or as an
 agent (lab mode); time travel through one replica's log with the rows as they were after each entry; and the
 quarantine, each pending agent edit as before and after, with Approve and Reject in lab mode (or the CLI command

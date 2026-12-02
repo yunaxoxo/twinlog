@@ -1,4 +1,4 @@
-import { hlcText } from "../api";
+import { clockText, hlcText } from "../api";
 import type { Op, Scalar } from "../types";
 
 export const show = (v: Scalar) => (v === null ? "∅" : JSON.stringify(v));
@@ -8,7 +8,7 @@ export function OpRow({ op, current = false }: { op: Op; current?: boolean }) {
   const agent = op.actor.startsWith("agent:");
   return (
     <li className="op" data-current={current || undefined} data-agent={agent || undefined}>
-      <span className="op-hlc mono">{hlcText(op.hlc)}</span>
+      <span className="op-hlc mono" title={hlcText(op.hlc)}>{clockText(op.hlc)}</span>
       <span className="op-actor">{op.actor}</span>
       <span className="op-what mono">
         {op.kind === "delete" ? (

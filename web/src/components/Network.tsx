@@ -2,6 +2,12 @@ import { useState } from "react";
 import { act } from "../api";
 import type { Lab, SampleReason } from "../types";
 
+/** `"drift/sync.py: tree"` → `"tree() in drift/sync.py"`; Rust paths stay as written. */
+const stubWords = (stub: string) => {
+  const [file, fn] = stub.split(": ");
+  return fn ? `${fn}() in ${file}` : stub;
+};
+
 /** The split-brain controls: every pair of replicas, connected or cut, and a sync button per pair. */
 export function Network({ lab, sample, onChange }: { lab: Lab; sample: SampleReason | null; onChange: () => void }) {
   const [message, setMessage] = useState<string | null>(null);
@@ -20,7 +26,7 @@ export function Network({ lab, sample, onChange }: { lab: Lab; sample: SampleRea
       {!live && (
         <p className="empty">
           {sample?.kind === "stub" ? (
-            <>Sample links · the lab can act once <code>{sample.stub}</code> is built</>
+            <>Sample links · these controls unlock once <code>{stubWords(sample.stub)}</code> exists</>
           ) : (
             <>Start <code>drift ui --lab</code> and open the URL it prints to cut links, sync and review here</>
           )}
@@ -63,7 +69,8 @@ function WriteForm({ lab, live, run }: { lab: Lab; live: boolean; run: (p: strin
   };
 
   return (
-    <form className="write" onSubmit={submit}>
+    <form className="write" onSubmit={submit} aria-labelledby="write-h">
+      <h3 id="write-h" className="form-h">Write a cell</h3>
       <label>
         On
         <select value={replica} onChange={(e) => setReplica(e.target.value)} disabled={!live}>
@@ -72,7 +79,7 @@ function WriteForm({ lab, live, run }: { lab: Lab; live: boolean; run: (p: strin
       </label>
       <label>
         Cell
-        <input className="mono" value={cell} onChange={(e) => setCell(e.target.value)} disabled={!live} aria-describedby="cell-hint" />
+        <input className="mono" value={cell} onChange={(e) => setCell(e.target.value)} disabled={!live} placeholder="table/row.column" />
       </label>
       <label>
         Value
@@ -83,7 +90,6 @@ function WriteForm({ lab, live, run }: { lab: Lab; live: boolean; run: (p: strin
         as an agent
       </label>
       <button type="submit" disabled={!live || !/^[^/]+\/[^.]+\..+$/.test(cell.trim())}>Write</button>
-      <span id="cell-hint" className="hint">table/row.column</span>
     </form>
   );
 }

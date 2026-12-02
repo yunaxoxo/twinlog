@@ -10,6 +10,10 @@ interface Sample {
 
 const SAMPLE = sample as unknown as Sample;
 
+/** The wall time a person reads (UTC, to the millisecond), the counter only when it matters, and the node. */
+export const clockText = ([wall, logical, node]: Hlc) =>
+  `${new Date(wall).toISOString().slice(11, 23)}${logical ? `+${logical}` : ""} @${node.toString(16)}`;
+
 /** `"<wall_ms>.<logical>@<node hex>"`, the form the server parses. */
 export const hlcText = ([wall, logical, node]: Hlc) => `${wall}.${String(logical).padStart(4, "0")}@${node.toString(16)}`;
 
