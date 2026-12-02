@@ -1,85 +1,156 @@
 # drift
 
-**Local-First Relational Sync Engine, Causal Mutation Log & AI Sandbox Lane**
+**A local-first sync engine: an append-only causal log, Hybrid Logical Clocks, and a quarantined lane for AI edits.**
 
-*Sync offline. Merge deterministically. Quarantine AI edits. Rewind time.*
+Every device keeps its own SQLite replica and works offline. Each edit is a single immutable entry in a log, stamped
+with a Hybrid Logical Clock. Replicas exchange the entries the other is missing, found by comparing Merkle trees, and
+every replica folds the same set of entries into the same rows, in any order. Edits by an AI agent go into a separate
+quarantine log. That log never syncs, and an agent's edit only reaches the shared log when a person approves it.
 
-`drift` is a local-first relational state synchronization engine and time-travel workspace built with **Rust/Python**, **SQLite**, and **MariaDB**. Designed for an era where laptops, phones, and autonomous AI agents all edit data concurrently—often without internet access—`drift` replaces fragile row-overwriting CRUD updates with an **Append-Only Causal Mutation Log** ordered by **Hybrid Logical Clocks (HLC)**.
-
----
-
-## Why `drift`?
-
-Traditional cloud-first apps freeze without Wi-Fi, let slow networks overwrite concurrent work, or generate messy `"Conflicted Copy"` files. Worse, giving local AI agents direct write access to a synced database risks propagating hallucinated edits across every connected device.
-
-`drift` solves all three problems through **one unified data primitive**—an immutable, column-granular mutation log:
-
-1. **Zero-Latency Local Execution:** Reads and writes execute in `<1ms` against a local SQLite replica on your device, even in airplane mode.
-2. **Conflict-Free Column Merging:** Concurrent offline edits from multiple devices merge deterministically per column using Hybrid Logical Clocks—never clobbering unrelated fields.
-3. **Quarantined AI Agent Lane:** Local AI agents connect as standard peers over MCP/REST, writing mutations in a `quarantined` state for human diff inspection before broadcasting to other devices.
-4. **Causal Time-Travel Replay:** Scrub backward and forward through the exact causal history of your workspace to inspect who changed what and how concurrent branches converged.
-
----
-
-## Architecture Overview
-
-```text
-  [ Laptop Peer ]          [ Phone Peer ]          [ AI Agent (MCP) ]
-  (Local SQLite)           (Local SQLite)          (Quarantined Lane)
-         │                        │                         │
-         └────────────┬───────────┴─────────────────────────┘
-                      │  Append-Only Mutation Entries
-                      │  (op_id, hlc, actor, col, val, status)
-                      ▼
-       ┌─────────────────────────────────────────────┐
-       │        drift Core Sync & Merge Engine       │
-       │  - Hybrid Logical Clock (HLC) Ordering      │
-       │  - Column-Level LWW-Element-Set / RGA CRDT  │
-       │  - Peer-to-Peer mDNS LAN + MariaDB Hub Sync │
-       └──────────────────────┬──────────────────────┘
-                              │
-              ┌───────────────┴───────────────┐
-              ▼                               ▼
-     [ MariaDB Central Hub ]        [ Split-Brain Chaos Lab ]
-     (Durable Multi-Device          (Live Network Partition &
-      Sync & Audit Store)            Merge Visualizer UI)
-
-## Local Development Setup
-
-### Prerequisites
-* **Python 3.11+** & **Rust 1.78+** (via `rustup`, for `drift_core`)
-* **Docker & Docker Compose** (for the central MariaDB sync hub)
-
-### 1. Clone & Configure
-```bash
-git clone [https://github.com/yourusername/drift.git](https://github.com/yunaxoxo/drift.git)
-cd drift
-cp .env.example .env
+```
+ laptop replica                     phone replica                     desk replica
+ ┌───────────────────────┐          ┌───────────────────────┐          ┌──────────────┐
+ │ committed log ────────┼──────────┼─▶ committed log ──────┼──────────┼─▶ committed  │
+ │   (syncs)             │◀─────────┼── Merkle diff, ops    │◀─────────┼──            │
+ │ quarantine log        │          │                       │          │              │
+ │   (agent:*, local)    │          └───────────────────────┘          └──────────────┘
+ │ reviews               │
+ └──────────┬────────────┘
+            │ fold: last writer wins per cell, delete wins per row
+            ▼
+          rows ─▶ time travel (fold of the prefix up to any timestamp) ─▶ lab page
 ```
 
-### 2. Start Central MariaDB Hub
+**Status.** The storage, replica plumbing, CLI, local API, lab page, tests and CI are complete. The engine (clock,
+Merkle tree, fold, review and sync) is being written by hand as a learning project. Until it exists, the lab page
+shows a bundled sample and names the piece it is waiting for.
+
+| Part | State |
+|---|---|
+| Storage, replica plumbing, CLI, local API, lab page, tests, CI | complete |
+| Hybrid Logical Clock (`drift_core/src/hlc.rs`) | in progress |
+| Fold, time travel, shadow view (`drift/fold.py`) | in progress |
+| Quarantine review (`drift/review.py`) | in progress |
+| Merkle tree (`drift_core/src/merkle.rs`) and sync (`drift/sync.py`) | in progress |
+| Convergence chaos tests, network transport | planned |
+
+## The rules
+
+| Rule | What it means |
+|---|---|
+| Append-only | No entry is ever updated or deleted. Approval appends a new entry; it does not edit the old one. |
+| Last writer wins, per cell | For each `(table, row, column)` the entry with the greatest timestamp wins. Edits to different columns of one row never collide. |
+| Delete wins | A deleted row stays deleted, whatever was written to it before or after. |
+| Order-free | Any permutation of the same entries, with any duplicates, folds to the same rows. |
+| Quarantine never syncs | An entry by `agent:<name>` lands in the quarantine log. Approving it appends a new committed entry stamped now, by the reviewer, with `derived_from` naming the agent's entry. |
+| Bounded skew | A remote timestamp more than 60 s ahead of local time is rejected, so one bad clock cannot pin every future timestamp. |
+
+## Quick start
+
 ```bash
-docker compose up -d mariadb
+uv venv --python 3.13 .venv && source .venv/bin/activate
+uv pip install -e '.[dev]'          # maturin builds the Rust extension
+pytest -ra                          # each skip names the stub it waits for
 ```
 
-### 3. Build Core Engine & Install Dependencies
+After editing Rust: `maturin develop --release`. The scaffold is healthy when these pass, stubs and all:
+
 ```bash
-python -m venv .venv
-source .venv/bin/activate  # Windows (PowerShell): .venv\Scripts\Activate.ps1
-pip install maturin pytest hypothesis fastapi uvicorn
-maturin develop --release -m drift_core/Cargo.toml
+cargo clippy --all-targets -- -D warnings && cargo test
+ruff check . && pytest -ra
+(cd web && npm ci && npm run build) # strict TypeScript, then the lab page into drift/ui/static
 ```
 
-### 4. Run Chaos Simulation & Workbench
-```bash
-# Run deterministic property-based convergence tests (1,000+ random partitions)
-pytest
+Once the engine is written:
 
-# Launch the Split-Brain Chaos Lab & Local-First Workspace
-uvicorn drift.server:app --reload
+```bash
+drift lab .drift/lab                # three replicas, a partition, an agent, a delete
+drift sync .drift/lab/laptop.db .drift/lab/phone.db
+drift pending -r .drift/lab/laptop.db
+drift approve -r .drift/lab/laptop.db 00000001-4 --reviewer you
+drift state -r .drift/lab/laptop.db --at 1767225602400.0000@2
+drift ui .drift/lab                 # http://127.0.0.1:8766
 ```
 
----
+## Command line
+
+Standard output carries data only; messages go to standard error. Exit codes: `0` success, `1` a drift error
+(including a rejected clock, an unknown op, or an unbuilt piece), `2` a usage error.
+
+| Command | Does |
+|---|---|
+| `drift init -r PATH --name N --node ID` | create a replica |
+| `drift set -r PATH TABLE ROW COLUMN VALUE [--actor A]` | write a cell; `--actor agent:x` quarantines it |
+| `drift delete -r PATH TABLE ROW [--actor A]` | delete a row |
+| `drift log -r PATH [--quarantine]` | the log as JSON lines, in timestamp order |
+| `drift state -r PATH [--at HLC]` | materialized rows, now or at any past timestamp |
+| `drift pending -r PATH` | what each pending agent edit would change |
+| `drift approve` / `drift reject -r PATH OP_ID --reviewer R` | review an agent edit |
+| `drift sync A B` | reconcile two replicas |
+| `drift lab [DIR]` | create the lab and play its scenario |
+| `drift mcp -r PATH [--agent NAME]` | serve a replica to an AI agent over MCP; every edit it makes is quarantined |
+| `drift ui [DIR] [--lab]` | serve the lab page; `--lab` lets the page write, sync, cut links and review |
+
+```bash
+drift log -r .drift/lab/laptop.db | jq -r 'select(.actor | startswith("agent:") | not) | .op_id'
+```
+
+## Agents over MCP
+
+`drift mcp` serves one replica to an AI agent over the Model Context Protocol (stdio). The agent gets four tools:
+`drift_rows` (read, marked read-only), `drift_propose_set` and `drift_propose_delete` (written as `agent:<name>`, so
+they land in the quarantine log), and `drift_my_pending`. It cannot choose its actor or write to the committed log; a
+person approves or rejects each edit with `drift approve`, `drift reject` or the lab page.
+
+```json
+{ "mcpServers": { "drift": { "command": "drift", "args": ["mcp", "-r", ".drift/lab/laptop.db", "--agent", "planner"] } } }
+```
+
+## Layout
+
+| Path | Holds |
+|---|---|
+| `drift_core/` | The PyO3 crate, imported as `drift._core`: `lib.rs` (the finished Python boundary), `hlc.rs`, `merkle.rs`. |
+| `drift/` | `model.py` (entries, timestamps), `store.py` (SQLite, append-only), `clock.py`, `replica.py` (local writes), `fold.py`, `review.py`, `sync.py`, `lab.py`, `server.py`, `mcp.py`, `cli.py`. |
+| `drift/ui/static/` | The built lab page. |
+| `web/` | The lab page source: React and TypeScript. `src/sample.json` is the bundled sample. |
+| `tests/` | Contract tests. A test whose code is not written yet skips itself and names it. |
+
+## Local API
+
+`drift ui` serves a read-only JSON API and the lab page from `127.0.0.1:8766`. Every replica is opened in SQLite's
+read-only mode; reviews and syncs happen in the CLI. On a loopback host, a request whose `Host` header is not a
+loopback name gets 403. An endpoint that needs an unbuilt piece answers 501 with `{"error", "stub"}`, and the page
+then shows its sample and says which piece it waits for. The TypeScript shapes are in `web/src/types.ts`.
+
+| Endpoint | Returns |
+|---|---|
+| `GET /api/status` | `source`, `version`, `replicas` (names) |
+| `GET /api/lab` | every replica's committed log, quarantine log and reviews |
+| `GET /api/state?replica=&at=` | `rows`, now or at timestamp `at` (`<wall_ms>.<logical>@<node hex>`) |
+| `GET /api/shadow?replica=` | `changes`: each pending agent edit as before and after |
+| `GET /api/roots` | each replica's Merkle root, hex |
+
+**Lab mode.** `drift ui --lab` binds to loopback only and prints a URL with a random session token in its fragment
+(`#token=...`). The page then sends the token in an `X-Drift-Token` header with each POST; a POST without it, or to a
+server started without `--lab`, is refused. `GET /api/lab` then reports `writable: true` and the `links` between
+replicas.
+
+| Endpoint (lab mode) | Does |
+|---|---|
+| `POST /api/lab/write` | `{replica, table, row_id, column, value, actor}`; `actor: "agent:..."` lands in quarantine |
+| `POST /api/lab/link` | `{a, b, connected}`: cut or reconnect a pair (stored in `.links.json` beside the replicas) |
+| `POST /api/lab/sync` | `{a, b}`: reconcile a pair; 409 while their link is cut |
+| `POST /api/lab/review` | `{replica, op_id, verdict: "approve" | "reject", reviewer}` |
+
+## Lab page
+
+Every replica side by side with its Merkle root (same as the first replica, or differs) and its committed log; the
+network, each pair connected or cut, with Cut, Reconnect and Sync, and a form to write a cell as a person or as an
+agent (lab mode); time travel through one replica's log with the rows as they were after each entry; and the
+quarantine, each pending agent edit as before and after, with Approve and Reject in lab mode (or the CLI command
+otherwise). To change it:
+`cd web && npm run dev` (proxies `/api` to a running `drift ui`), then `npm run build`.
 
 ## Author & License
 

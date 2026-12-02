@@ -1,0 +1,55 @@
+import { useEffect, useState } from "react";
+import { act, type Source } from "../api";
+import type { CellChange } from "../types";
+import { show } from "./OpRow";
+
+/** What each pending agent edit would change. Reviews happen in the CLI; this page never writes. */
+export function Quarantine({ source, replica, writable, onChange }: { source: Source; replica: string; writable: boolean; onChange: () => void }) {
+  const [changes, setChanges] = useState<CellChange[] | null>(null);
+  const [message, setMessage] = useState<string | null>(null);
+  const review = async (op_id: string, verdict: "approve" | "reject") => {
+    const result = await act("review", { replica, op_id, verdict, reviewer: "you" });
+    setMessage(result.ok ? (verdict === "approve" ? "Approved: a new committed entry" : "Rejected") : result.message);
+    onChange();
+  };
+
+  useEffect(() => {
+    let live = true;
+    source.shadow(replica).then((c) => live && setChanges(c));
+    return () => {
+      live = false;
+    };
+  }, [source, replica]);
+
+  if (changes === null) return null;
+  if (changes.length === 0) return <p className="empty">No agent edits are waiting on {replica}.</p>;
+  return (
+    <>
+      <ol className="changes">
+        {changes.map((c) => (
+          <li key={c.op_id}>
+            <span className="op-actor">{c.actor}</span>
+            <span className="mono">
+              {c.table}/{c.row_id}
+              {c.deletes_row ? " deleted" : `.${c.column}`}
+            </span>
+            {!c.deletes_row && (
+              <span className="mono diff">
+                <del>{show(c.before)}</del> → <ins>{show(c.after)}</ins>
+              </span>
+            )}
+            {writable ? (
+              <span className="actions">
+                <button type="button" onClick={() => review(c.op_id, "approve")}>Approve</button>
+                <button type="button" onClick={() => review(c.op_id, "reject")}>Reject</button>
+              </span>
+            ) : (
+              <code className="hint">drift approve -r {replica}.db {c.op_id} --reviewer you</code>
+            )}
+          </li>
+        ))}
+      </ol>
+      {message && <p className="message" role="status">{message}</p>}
+    </>
+  );
+}

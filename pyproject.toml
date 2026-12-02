@@ -1,0 +1,36 @@
+[build-system]
+# maturin compiles drift_core/ into drift/_core.*.so
+requires = ["maturin>=1.9.4,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "drift"
+description = "Local-first sync engine: an append-only causal log, Hybrid Logical Clocks and a quarantined lane for AI edits"
+readme = "README.md"
+requires-python = ">=3.10"
+dynamic = ["version"]
+# Standard library only at runtime: sqlite3, http.server, json, argparse.
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["maturin>=1.9.4,<2.0", "pytest>=8.0", "hypothesis>=6.100", "ruff>=0.6"]
+
+[project.scripts]
+drift = "drift.cli:main"
+
+[tool.maturin]
+manifest-path = "drift_core/Cargo.toml"
+module-name = "drift._core"
+python-source = "."
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# -ra lists every skipped test with the stub it waits for: your to-do list.
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]

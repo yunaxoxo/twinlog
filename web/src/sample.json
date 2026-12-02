@@ -1,0 +1,506 @@
+{
+ "lab": {
+  "source": "sample",
+  "replicas": [
+   {
+    "name": "laptop",
+    "node": 1,
+    "committed": [
+     {
+      "op_id": "00000001-0",
+      "hlc": [
+       1767225601000,
+       0,
+       1
+      ],
+      "actor": "laptop",
+      "table": "tasks",
+      "row_id": "t1",
+      "kind": "set",
+      "column": "title",
+      "value": "Draft sync spec",
+      "derived_from": null
+     },
+     {
+      "op_id": "00000002-0",
+      "hlc": [
+       1767225601400,
+       0,
+       2
+      ],
+      "actor": "phone",
+      "table": "tasks",
+      "row_id": "t1",
+      "kind": "set",
+      "column": "title",
+      "value": "Draft the sync spec",
+      "derived_from": null
+     },
+     {
+      "op_id": "00000001-1",
+      "hlc": [
+       1767225602000,
+       0,
+       1
+      ],
+      "actor": "laptop",
+      "table": "tasks",
+      "row_id": "t1",
+      "kind": "set",
+      "column": "due",
+      "value": "2026-01-09",
+      "derived_from": null
+     },
+     {
+      "op_id": "00000002-1",
+      "hlc": [
+       1767225602400,
+       0,
+       2
+      ],
+      "actor": "phone",
+      "table": "tasks",
+      "row_id": "t2",
+      "kind": "set",
+      "column": "owner",
+      "value": "sam",
+      "derived_from": null
+     },
+     {
+      "op_id": "00000001-2",
+      "hlc": [
+       1767225603000,
+       0,
+       1
+      ],
+      "actor": "laptop",
+      "table": "tasks",
+      "row_id": "t2",
+      "kind": "set",
+      "column": "title",
+      "value": "Book venue",
+      "derived_from": null
+     },
+     {
+      "op_id": "00000001-3",
+      "hlc": [
+       1767225604000,
+       0,
+       1
+      ],
+      "actor": "laptop",
+      "table": "tasks",
+      "row_id": "t2",
+      "kind": "delete",
+      "column": null,
+      "value": null,
+      "derived_from": null
+     },
+     {
+      "op_id": "00000001-6",
+      "hlc": [
+       1767225608000,
+       0,
+       1
+      ],
+      "actor": "sam",
+      "table": "tasks",
+      "row_id": "t1",
+      "kind": "set",
+      "column": "due",
+      "value": "2026-01-07",
+      "derived_from": "00000001-4"
+     }
+    ],
+    "quarantined": [
+     {
+      "op_id": "00000001-4",
+      "hlc": [
+       1767225605000,
+       0,
+       1
+      ],
+      "actor": "agent:planner",
+      "table": "tasks",
+      "row_id": "t1",
+      "kind": "set",
+      "column": "due",
+      "value": "2026-01-07",
+      "derived_from": null
+     },
+     {
+      "op_id": "00000001-5",
+      "hlc": [
+       1767225606000,
+       0,
+       1
+      ],
+      "actor": "agent:planner",
+      "table": "tasks",
+      "row_id": "t3",
+      "kind": "set",
+      "column": "title",
+      "value": "Email the venue shortlist",
+      "derived_from": null
+     }
+    ],
+    "reviews": [
+     {
+      "op_id": "00000001-4",
+      "verdict": "approve",
+      "reviewer": "sam",
+      "at": [
+       1767225608000,
+       0,
+       1
+      ],
+      "committed_op_id": "00000001-6"
+     }
+    ]
+   },
+   {
+    "name": "phone",
+    "node": 2,
+    "committed": [
+     {
+      "op_id": "00000001-0",
+      "hlc": [
+       1767225601000,
+       0,
+       1
+      ],
+      "actor": "laptop",
+      "table": "tasks",
+      "row_id": "t1",
+      "kind": "set",
+      "column": "title",
+      "value": "Draft sync spec",
+      "derived_from": null
+     },
+     {
+      "op_id": "00000002-0",
+      "hlc": [
+       1767225601400,
+       0,
+       2
+      ],
+      "actor": "phone",
+      "table": "tasks",
+      "row_id": "t1",
+      "kind": "set",
+      "column": "title",
+      "value": "Draft the sync spec",
+      "derived_from": null
+     },
+     {
+      "op_id": "00000001-1",
+      "hlc": [
+       1767225602000,
+       0,
+       1
+      ],
+      "actor": "laptop",
+      "table": "tasks",
+      "row_id": "t1",
+      "kind": "set",
+      "column": "due",
+      "value": "2026-01-09",
+      "derived_from": null
+     },
+     {
+      "op_id": "00000002-1",
+      "hlc": [
+       1767225602400,
+       0,
+       2
+      ],
+      "actor": "phone",
+      "table": "tasks",
+      "row_id": "t2",
+      "kind": "set",
+      "column": "owner",
+      "value": "sam",
+      "derived_from": null
+     },
+     {
+      "op_id": "00000001-2",
+      "hlc": [
+       1767225603000,
+       0,
+       1
+      ],
+      "actor": "laptop",
+      "table": "tasks",
+      "row_id": "t2",
+      "kind": "set",
+      "column": "title",
+      "value": "Book venue",
+      "derived_from": null
+     },
+     {
+      "op_id": "00000001-3",
+      "hlc": [
+       1767225604000,
+       0,
+       1
+      ],
+      "actor": "laptop",
+      "table": "tasks",
+      "row_id": "t2",
+      "kind": "delete",
+      "column": null,
+      "value": null,
+      "derived_from": null
+     },
+     {
+      "op_id": "00000001-6",
+      "hlc": [
+       1767225608000,
+       0,
+       1
+      ],
+      "actor": "sam",
+      "table": "tasks",
+      "row_id": "t1",
+      "kind": "set",
+      "column": "due",
+      "value": "2026-01-07",
+      "derived_from": "00000001-4"
+     }
+    ],
+    "quarantined": [],
+    "reviews": []
+   },
+   {
+    "name": "desk",
+    "node": 3,
+    "committed": [],
+    "quarantined": [],
+    "reviews": []
+   }
+  ],
+  "links": [
+   {
+    "a": "desk",
+    "b": "laptop",
+    "connected": false
+   },
+   {
+    "a": "desk",
+    "b": "phone",
+    "connected": false
+   },
+   {
+    "a": "laptop",
+    "b": "phone",
+    "connected": true
+   }
+  ]
+ },
+ "states": {
+  "laptop": [
+   {
+    "at": "1767225601000.0000@1",
+    "op_id": "00000001-0",
+    "rows": {
+     "tasks": {
+      "t1": {
+       "title": "Draft sync spec"
+      }
+     }
+    }
+   },
+   {
+    "at": "1767225601400.0000@2",
+    "op_id": "00000002-0",
+    "rows": {
+     "tasks": {
+      "t1": {
+       "title": "Draft the sync spec"
+      }
+     }
+    }
+   },
+   {
+    "at": "1767225602000.0000@1",
+    "op_id": "00000001-1",
+    "rows": {
+     "tasks": {
+      "t1": {
+       "title": "Draft the sync spec",
+       "due": "2026-01-09"
+      }
+     }
+    }
+   },
+   {
+    "at": "1767225602400.0000@2",
+    "op_id": "00000002-1",
+    "rows": {
+     "tasks": {
+      "t1": {
+       "title": "Draft the sync spec",
+       "due": "2026-01-09"
+      },
+      "t2": {
+       "owner": "sam"
+      }
+     }
+    }
+   },
+   {
+    "at": "1767225603000.0000@1",
+    "op_id": "00000001-2",
+    "rows": {
+     "tasks": {
+      "t1": {
+       "title": "Draft the sync spec",
+       "due": "2026-01-09"
+      },
+      "t2": {
+       "owner": "sam",
+       "title": "Book venue"
+      }
+     }
+    }
+   },
+   {
+    "at": "1767225604000.0000@1",
+    "op_id": "00000001-3",
+    "rows": {
+     "tasks": {
+      "t1": {
+       "title": "Draft the sync spec",
+       "due": "2026-01-09"
+      }
+     }
+    }
+   },
+   {
+    "at": "1767225608000.0000@1",
+    "op_id": "00000001-6",
+    "rows": {
+     "tasks": {
+      "t1": {
+       "title": "Draft the sync spec",
+       "due": "2026-01-07"
+      }
+     }
+    }
+   }
+  ],
+  "phone": [
+   {
+    "at": "1767225601000.0000@1",
+    "op_id": "00000001-0",
+    "rows": {
+     "tasks": {
+      "t1": {
+       "title": "Draft sync spec"
+      }
+     }
+    }
+   },
+   {
+    "at": "1767225601400.0000@2",
+    "op_id": "00000002-0",
+    "rows": {
+     "tasks": {
+      "t1": {
+       "title": "Draft the sync spec"
+      }
+     }
+    }
+   },
+   {
+    "at": "1767225602000.0000@1",
+    "op_id": "00000001-1",
+    "rows": {
+     "tasks": {
+      "t1": {
+       "title": "Draft the sync spec",
+       "due": "2026-01-09"
+      }
+     }
+    }
+   },
+   {
+    "at": "1767225602400.0000@2",
+    "op_id": "00000002-1",
+    "rows": {
+     "tasks": {
+      "t1": {
+       "title": "Draft the sync spec",
+       "due": "2026-01-09"
+      },
+      "t2": {
+       "owner": "sam"
+      }
+     }
+    }
+   },
+   {
+    "at": "1767225603000.0000@1",
+    "op_id": "00000001-2",
+    "rows": {
+     "tasks": {
+      "t1": {
+       "title": "Draft the sync spec",
+       "due": "2026-01-09"
+      },
+      "t2": {
+       "owner": "sam",
+       "title": "Book venue"
+      }
+     }
+    }
+   },
+   {
+    "at": "1767225604000.0000@1",
+    "op_id": "00000001-3",
+    "rows": {
+     "tasks": {
+      "t1": {
+       "title": "Draft the sync spec",
+       "due": "2026-01-09"
+      }
+     }
+    }
+   },
+   {
+    "at": "1767225608000.0000@1",
+    "op_id": "00000001-6",
+    "rows": {
+     "tasks": {
+      "t1": {
+       "title": "Draft the sync spec",
+       "due": "2026-01-07"
+      }
+     }
+    }
+   }
+  ],
+  "desk": []
+ },
+ "shadow": {
+  "laptop": [
+   {
+    "op_id": "00000001-5",
+    "actor": "agent:planner",
+    "table": "tasks",
+    "row_id": "t3",
+    "column": "title",
+    "before": null,
+    "after": "Email the venue shortlist",
+    "deletes_row": false
+   }
+  ],
+  "phone": [],
+  "desk": []
+ },
+ "roots": {
+  "laptop": "9f2c41d07be35a18c6e0f4d2a97b5c13e8d06f4a21b9c7e5d3f8a0b6c2e4d917",
+  "phone": "9f2c41d07be35a18c6e0f4d2a97b5c13e8d06f4a21b9c7e5d3f8a0b6c2e4d917",
+  "desk": "4be81d3a07c95f26e1d0a8b3c47f92e65a0c1d8b3f7e2a94c6d05b18e3f7a2c4"
+ }
+}

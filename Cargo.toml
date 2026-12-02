@@ -1,0 +1,12 @@
+# Workspace root. The only member is the PyO3 extension crate, so `cargo test`,
+# `cargo clippy` and rust-analyzer all work from the repository root.
+[workspace]
+members = ["drift_core"]
+resolver = "3"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+# Do NOT set `panic = "abort"`: PyO3 turns a Rust panic (including `todo!()`)
+# into a Python exception only when panics unwind.

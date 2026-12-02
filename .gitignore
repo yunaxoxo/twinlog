@@ -1,0 +1,33 @@
+# Rust
+/target/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+*.egg-info/
+/dist/
+/build/
+
+# Compiled extension that `maturin develop` drops into the package
+drift/_core*.so
+drift/_core*.pyd
+
+# Local replicas
+.drift/
+*.db
+*.db-wal
+*.db-shm
+
+# Web
+web/node_modules/
+web/dist/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+graphify-out/

@@ -1,0 +1,112 @@
+/* drift lab: a ledger. Cool paper, monospace for timestamps and cells, one teal for agreement,
+   one amber for anything an agent proposed. Change a token here, never a value below. */
+
+:root {
+  color-scheme: light;
+  --paper: #f5f6f4;
+  --sheet: #ffffff;
+  --rule: #dfe3e0;
+  --ink: #141a19;
+  --meta: #4b5553; /* 7:1 on paper */
+  --muted: #66706d; /* 4.9:1 on paper */
+  --agree: #0f6b63; /* converged, committed */
+  --agent: #9a4a05; /* proposed by an agent: 6.1:1 on the sheet */
+  --agent-wash: #fdf3e6;
+  --current: #e6f2ef;
+  --del: #a1261b;
+
+  --sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --mono: "Geist Mono Variable", ui-monospace, Menlo, monospace;
+  --gutter: clamp(16px, 3vw, 32px);
+  --target: 44px;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 0.9375rem/1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.mono { font-family: var(--mono); font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+
+.shell { max-width: 1280px; margin: 0 auto; padding: var(--gutter); display: grid; gap: 28px; }
+
+.top { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px;
+  border-bottom: 1px solid var(--rule); padding-bottom: 12px; }
+h1 { margin: 0; font-size: 1.25rem; letter-spacing: -0.01em; }
+h1 span { color: var(--muted); font-weight: 400; }
+h2 { margin: 0 0 12px; font-size: 0.8125rem; font-weight: 600; color: var(--meta); }
+h3 { margin: 0; font-size: 1rem; }
+.source { margin: 0; color: var(--meta); font-size: 0.875rem; }
+
+.replica-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.replica { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 16px; min-width: 0; }
+.replica header { display: flex; justify-content: space-between; align-items: baseline; }
+.meta { color: var(--muted); font-size: 0.8125rem; margin: 4px 0 0; }
+.root { margin: 8px 0 0; color: var(--meta); display: flex; gap: 10px; flex-wrap: wrap; }
+.root-verdict { font-family: var(--sans); color: var(--muted); }
+.root-verdict[data-same] { color: var(--agree); }
+
+.log { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 2px; }
+.op { display: grid; grid-template-columns: auto 1fr; gap: 0 12px; padding: 8px; border-radius: 4px; }
+.op[data-current] { background: var(--current); }
+.op-hlc { color: var(--muted); grid-row: span 2; }
+.op-actor { font-size: 0.8125rem; color: var(--meta); }
+.op-what { grid-column: 2; overflow-wrap: anywhere; }
+.op-note { grid-column: 2; color: var(--agent); font-size: 0.8125rem; }
+
+.pick { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; }
+.pick legend { float: left; margin-right: 12px; color: var(--meta); font-size: 0.875rem; }
+.pick label { display: inline-flex; align-items: center; gap: 6px; min-height: var(--target); cursor: pointer; }
+.pick input { accent-color: var(--agree); width: 18px; height: 18px; }
+
+.pair { display: grid; gap: 28px; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); align-items: start; }
+
+.scrub { display: grid; gap: 6px; color: var(--meta); font-size: 0.875rem; }
+.scrub input { width: 100%; min-height: var(--target); accent-color: var(--agree); }
+
+table { width: 100%; border-collapse: collapse; margin-top: 16px; background: var(--sheet); }
+caption { text-align: left; font-weight: 600; padding-bottom: 6px; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--rule); }
+thead th { color: var(--meta); font-weight: 500; font-size: 0.8125rem; }
+
+.changes { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.changes li { background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 16px; display: grid; gap: 4px; }
+/* The signature: a small amber dot marks anything an agent proposed */
+.changes .op-actor::before, .op[data-agent] .op-actor::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 3px; margin-right: 8px; vertical-align: 1px; background: var(--agent); }
+.diff del { color: var(--del); }
+.diff ins { text-decoration: none; color: var(--ink); font-weight: 600; }
+.hint { font-family: var(--mono); font-size: 0.75rem; color: var(--meta); overflow-wrap: anywhere; }
+
+.empty { color: var(--muted); margin: 12px 0 0; }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+.mark { display: inline-block; width: 22px; height: 22px; margin-right: 10px; vertical-align: -4px; border-radius: 5px; }
+
+/* Network: one row per pair. A cut link is the one place the page goes quiet on purpose. */
+.links { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 4px; }
+.links li { display: grid; grid-template-columns: minmax(160px, 1fr) 96px auto auto; gap: 12px; align-items: center;
+  padding: 8px 12px; background: var(--sheet); border: 1px solid var(--rule); border-radius: 8px; }
+.links li[data-cut] .link-pair { color: var(--muted); }
+.link-state { color: var(--meta); font-size: 0.8125rem; }
+.links li[data-cut] .link-state { color: var(--agent); }
+button { font: inherit; min-height: var(--target); padding: 0 16px; border-radius: 8px; border: 1px solid var(--rule);
+  background: var(--sheet); color: var(--ink); cursor: pointer; transition: background-color 120ms var(--ease); }
+button:hover:not(:disabled) { background: var(--current); }
+button:disabled { color: var(--muted); cursor: not-allowed; }
+.write { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; }
+.write label { display: grid; gap: 4px; font-size: 0.8125rem; color: var(--meta); }
+.write input:not([type="checkbox"]), .write select { font: inherit; min-height: var(--target); padding: 0 12px;
+  border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); color: var(--ink); }
+.write .check { display: flex; align-items: center; gap: 8px; min-height: var(--target); }
+.write .hint { color: var(--muted); }
+.message { margin: 12px 0 0; color: var(--meta); }
+.actions { display: flex; gap: 8px; }
+code { font-family: var(--mono); font-size: 0.8125rem; }
