@@ -122,3 +122,57 @@ button:disabled, .write input:disabled, .write select:disabled { opacity: 0.5; }
   .links li .link-pair { flex: 1 0 100%; }
   .links li .link-state { flex: 1; }
 }
+
+/* The divergence matrix: the signature of the lab */
+.lede { margin: 0; max-width: 54ch; color: var(--meta); font-size: 1rem; }
+.split h2 { margin-bottom: 4px; }
+.summary { margin: 0 0 12px; font-size: 1.125rem; color: var(--ink); font-weight: 500; }
+.summary[data-converged] { color: var(--agree); }
+.matrix-wrap { position: relative; overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); }
+.matrix { width: 100%; border-collapse: collapse; margin: 0; background: none; }
+.matrix th, .matrix td { padding: 8px 12px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+.matrix thead th { position: sticky; top: 0; background: var(--sheet); font-weight: 500; color: var(--meta); text-align: left; }
+.matrix .when { white-space: nowrap; color: var(--muted); width: 1%; }
+.matrix .entry { min-width: 220px; }
+.matrix .entry .actor { display: block; font-size: 0.8125rem; color: var(--meta); }
+.matrix .entry .derived { display: block; font-size: 0.8125rem; color: var(--meta); }
+.matrix tr[data-diverged] td { background: var(--paper); }
+.matrix .entry .actor[data-agent] { color: var(--agent); }
+.matrix .replica-col { width: 1%; padding: 4px; }
+.replica-col button { display: grid; gap: 2px; justify-items: center; min-width: 112px; padding: 8px 12px; border: 1px solid transparent; }
+.replica-col button[aria-pressed="true"] { background: var(--current); border-color: var(--agree); }
+.replica-name { font-weight: 600; color: var(--ink); }
+.replica-meta { font-size: 0.75rem; color: var(--muted); }
+.matrix td.cell { text-align: center; }
+.matrix td.cell[data-selected] { background-image: linear-gradient(var(--current), var(--current)); }
+.matrix tr[data-diverged] td.cell[data-selected] { background-image: none; }
+.have, .gap { display: inline-block; width: 12px; height: 12px; border-radius: 6px; vertical-align: -1px; }
+.have { background: var(--agree); }
+.gap { border: 2px solid var(--muted); }
+.hint-line { margin: 8px 0 0; color: var(--meta); font-size: 0.8125rem; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.inside { margin: 8px 0 -12px; font-size: 1rem; color: var(--ink); }
+.command { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.copy { padding: 0 12px; font-size: 0.8125rem; }
+.problem { display: grid; gap: 12px; justify-items: start; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.replica-col button[aria-pressed="true"] .replica-meta { color: var(--meta); }
+
+/* Read-only network: one line of link states instead of dead controls */
+.link-states { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.link-states li { display: inline-flex; gap: 6px; align-items: baseline; padding: 6px 12px; border: 1px solid var(--rule); border-radius: 999px; background: var(--sheet); }
+.link-states li[data-cut] { border-style: dashed; }
+.link-states li[data-cut] .link-state { color: var(--agent); }
+.th-note { display: block; font-size: 0.75rem; color: var(--muted); font-weight: 400; }
+
+/* Phones: the replica columns are the story, so the entry text yields */
+@media (max-width: 640px) {
+  .matrix .when { display: none; }
+  .matrix .entry { min-width: 0; overflow-wrap: anywhere; }
+  .matrix th, .matrix td { padding: 8px 6px; }
+  .replica-col button { min-width: 56px; padding: 6px 4px; }
+  .replica-meta { display: none; }
+}
+.pair-key { display: inline-flex; gap: 6px; align-items: center; white-space: nowrap; }
+.command { flex-wrap: nowrap; }
+.command .hint { overflow-x: auto; white-space: nowrap; min-width: 0; flex: 1 1 0; }
+.changes, .changes > li { grid-template-columns: minmax(0, 1fr); }

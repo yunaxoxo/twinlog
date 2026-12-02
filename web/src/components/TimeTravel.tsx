@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { hlcText, type Source } from "../api";
+import { clockText, hlcText, type Source } from "../api";
 import type { ReplicaLog, Rows } from "../types";
 import { OpRow, show } from "./OpRow";
 
@@ -28,7 +28,7 @@ export function TimeTravel({ source, replica }: { source: Source; replica: Repli
       <label className="scrub">
         <span>
           After entry {index + 1} of {ops.length}
-          {op && <span className="mono"> · {hlcText(op.hlc)}</span>}
+          {op && <span className="mono" title={hlcText(op.hlc)}> · {clockText(op.hlc)}</span>}
         </span>
         <input
           type="range"

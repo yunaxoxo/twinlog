@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { connect, type Source } from "./api";
+import { Divergence } from "./components/Divergence";
 import { Network } from "./components/Network";
 import { Quarantine } from "./components/Quarantine";
-import { Replicas } from "./components/Replicas";
 import { TimeTravel } from "./components/TimeTravel";
 
 export function App() {
@@ -19,7 +19,15 @@ export function App() {
     source?.roots().then(setRoots, () => setRoots(null));
   }, [source]);
 
-  if (error) return <main className="shell"><p role="alert">{error}</p></main>;
+  if (error)
+    return (
+      <main className="shell">
+        <div className="problem" role="alert">
+          <p>The drift server answered with an error: {error}</p>
+          <button type="button" onClick={() => { setError(null); void reload(); }}>Try again</button>
+        </div>
+      </main>
+    );
   if (!source) return <main className="shell" aria-busy="true" />;
 
   const { replicas } = source.lab;
@@ -34,26 +42,23 @@ export function App() {
           {source.sample === null
             ? "Live replicas"
             : source.sample.kind === "offline"
-              ? "Sample data · no drift server running"
+              ? <>Sample data · run <code>drift ui --lab .drift/lab</code> for yours</>
               : `Sample data · ${source.sample.stub} is not built yet`}
         </p>
       </header>
 
-      <Replicas replicas={replicas} roots={roots} />
+      <p className="lede">
+        Replicas of one dataset, edited offline. Each keeps an append-only log; syncing exchanges the entries the other
+        lacks, and edits by AI agents wait in quarantine until a person approves them.
+      </p>
+
+      <Divergence replicas={replicas} roots={roots} selected={selected} onSelect={setSelected} />
 
       <Network lab={source.lab} sample={source.sample} onChange={() => void reload()} />
 
       {replica && (
         <>
-          <fieldset className="pick">
-            <legend>Look inside</legend>
-            {replicas.map((r, i) => (
-              <label key={r.name}>
-                <input type="radio" name="replica" checked={i === selected} onChange={() => setSelected(i)} />
-                {r.name}
-              </label>
-            ))}
-          </fieldset>
+          <h2 className="inside">Inside {replica.name}</h2>
           <div className="pair">
             <section aria-labelledby="travel-h">
               <h2 id="travel-h">Time travel</h2>

@@ -44,7 +44,12 @@ export function Quarantine({ source, replica, writable, onChange }: { source: So
                 <button type="button" onClick={() => review(c.op_id, "reject")}>Reject</button>
               </span>
             ) : (
-              <code className="hint">drift approve -r {replica}.db {c.op_id} --reviewer you</code>
+              <span className="command">
+                <code className="hint">drift approve -r {replica}.db {c.op_id} --reviewer you</code>
+                <button type="button" className="copy" onClick={() => void navigator.clipboard?.writeText(`drift approve -r ${replica}.db ${c.op_id} --reviewer you`)}>
+                  Copy
+                </button>
+              </span>
             )}
           </li>
         ))}

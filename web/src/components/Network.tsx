@@ -32,6 +32,17 @@ export function Network({ lab, sample, onChange }: { lab: Lab; sample: SampleRea
           )}
         </p>
       )}
+      {!live && (
+        <ul className="link-states">
+          {links.map((l) => (
+            <li key={`${l.a}|${l.b}`} data-cut={!l.connected || undefined}>
+              {l.a} <span aria-hidden="true">{l.connected ? "⇄" : "✕"}</span> {l.b}
+              <span className="link-state">{l.connected ? "connected" : "cut"}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+      {live && (
       <ul className="links">
         {links.map((l) => (
           <li key={`${l.a}|${l.b}`} data-cut={!l.connected || undefined}>
@@ -48,7 +59,8 @@ export function Network({ lab, sample, onChange }: { lab: Lab; sample: SampleRea
           </li>
         ))}
       </ul>
-      <WriteForm lab={lab} live={live} run={run} />
+      )}
+      {live && <WriteForm lab={lab} live={live} run={run} />}
       {message && <p className="message" role="status">{message}</p>}
     </section>
   );
