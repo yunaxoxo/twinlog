@@ -8,6 +8,15 @@ const stubWords = (stub: string) => {
   return fn ? `${fn}() in ${file}` : stub;
 };
 
+/** A link between two replicas, drawn: two strokes that meet, or stop short when the link is cut. */
+function LinkIcon({ connected }: { connected: boolean }) {
+  return (
+    <svg className="link-icon" viewBox="0 0 22 12" aria-hidden="true">
+      {connected ? <path d="M2 4h18M20 4l-3-3M20 8H2M2 8l3 3" /> : <path d="M2 6h6M14 6h6M10 2l2 8" />}
+    </svg>
+  );
+}
+
 /** The split-brain controls: every pair of replicas, connected or cut, and a sync button per pair. */
 export function Network({ lab, sample, onChange }: { lab: Lab; sample: SampleReason | null; onChange: () => void }) {
   const [message, setMessage] = useState<string | null>(null);
@@ -36,7 +45,7 @@ export function Network({ lab, sample, onChange }: { lab: Lab; sample: SampleRea
         <ul className="link-states">
           {links.map((l) => (
             <li key={`${l.a}|${l.b}`} data-cut={!l.connected || undefined}>
-              {l.a} <span aria-hidden="true">{l.connected ? "⇄" : "✕"}</span> {l.b}
+              {l.a} <LinkIcon connected={l.connected} /> {l.b}
               <span className="link-state">{l.connected ? "connected" : "cut"}</span>
             </li>
           ))}
@@ -47,7 +56,7 @@ export function Network({ lab, sample, onChange }: { lab: Lab; sample: SampleRea
         {links.map((l) => (
           <li key={`${l.a}|${l.b}`} data-cut={!l.connected || undefined}>
             <span className="link-pair">
-              {l.a} <span aria-hidden="true">{l.connected ? "⇄" : "✕"}</span> {l.b}
+              {l.a} <LinkIcon connected={l.connected} /> {l.b}
             </span>
             <span className="link-state">{l.connected ? "connected" : "cut"}</span>
             <button type="button" disabled={!live} onClick={() => run("link", { a: l.a, b: l.b, connected: !l.connected }, l.connected ? `Cut ${l.a} from ${l.b}` : `Reconnected ${l.a} and ${l.b}`)}>

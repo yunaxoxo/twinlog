@@ -36,8 +36,7 @@ export function Divergence({ replicas, roots, selected, onSelect }: Props) {
 
   return (
     <section aria-labelledby="split-h" className="split">
-      <h2 id="split-h">Where the replicas disagree</h2>
-      <p className="summary" data-converged={converged || undefined}>{summary}</p>
+      <h2 id="split-h" className="summary" data-converged={converged || undefined}>{summary}</h2>
       <div className="matrix-wrap" tabIndex={0} aria-label="Entries against replicas">
         <table className="matrix">
           <thead>

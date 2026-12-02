@@ -52,13 +52,18 @@ export function App() {
         lacks, and edits by AI agents wait in quarantine until a person approves them.
       </p>
 
-      <Divergence replicas={replicas} roots={roots} selected={selected} onSelect={setSelected} />
+      <Divergence replicas={replicas} roots={roots} selected={selected} onSelect={(i) => {
+          setSelected(i);
+          // The replica's history and quarantine sit below the fold; bring them to the reader.
+          const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+          requestAnimationFrame(() => document.getElementById("inside")?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" }));
+        }} />
 
       <Network lab={source.lab} sample={source.sample} onChange={() => void reload()} />
 
       {replica && (
         <>
-          <h2 className="inside">Inside {replica.name}</h2>
+          <h2 className="inside" id="inside">Inside {replica.name}</h2>
           <div className="pair">
             <section aria-labelledby="travel-h">
               <h2 id="travel-h">Time travel</h2>
