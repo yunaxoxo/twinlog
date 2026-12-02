@@ -148,7 +148,8 @@ replicas.
 Where the replicas disagree, as a matrix: every committed entry any replica holds, in timestamp order, against every
 replica, with a dot where a replica has it and a ring where it has not received it yet, and one line that says who is
 missing what. Each replica's column heads with its entry count, pending reviews and Merkle root; timestamps read as
-clock time (the full HLC on hover). Below: the
+clock time (the full HLC on hover). Choosing a replica's column takes you to its history and quarantine below.
+Below: the
 network, each pair connected or cut (in read-only mode just their states), with Cut, Reconnect and Sync, and a form to write a cell as a person or as an
 agent (lab mode); time travel through one replica's log with the rows as they were after each entry; and the
 quarantine, each pending agent edit as before and after, with Approve and Reject in lab mode (or the CLI command
