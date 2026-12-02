@@ -1,7 +1,7 @@
 """Anti-entropy sync between replicas. **The three function bodies are yours to write.**
 
 Two replicas converge by comparing Merkle trees over their *committed* logs
-(see ``drift_core/src/merkle.rs``), then exchanging only the ops in buckets
+(see ``twinlog_core/src/merkle.rs``), then exchanging only the ops in buckets
 whose leaves differ. Quarantined ops and reviews are never part of a tree and
 never leave the replica that holds them.
 
@@ -16,11 +16,11 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass
 
-from drift.model import Op
-from drift.replica import Replica
+from twinlog.model import Op
+from twinlog.replica import Replica
 
 Tree = list[list[bytes]]
-"""Merkle levels, leaves first (``drift._core.merkle_build``)."""
+"""Merkle levels, leaves first (``twinlog._core.merkle_build``)."""
 
 
 @dataclass(frozen=True)
@@ -42,7 +42,7 @@ def tree(replica: Replica) -> Tree:
     ``leaf_digest`` of its ids; ``merkle_build`` makes the levels. Only the
     committed log is read.
     """
-    raise NotImplementedError("drift/sync.py: tree")
+    raise NotImplementedError("twinlog/sync.py: tree")
 
 
 def apply_remote(replica: Replica, ops: Iterable[Op]) -> int:
@@ -56,13 +56,13 @@ def apply_remote(replica: Replica, ops: Iterable[Op]) -> int:
     * An op whose timestamp is rejected for clock skew is not appended, and the
       error propagates. Ops appended before it stay appended.
     * Never appends to the quarantine log. An op whose actor starts with
-      ``agent:`` is refused with :class:`~drift.errors.DriftError` before
+      ``agent:`` is refused with :class:`~twinlog.errors.TwinlogError` before
       anything is appended for it: only approved entries travel.
 
     Hint: what is the smallest unit that must be one transaction, the whole
     batch or one op? What does each choice mean for a batch that fails halfway?
     """
-    raise NotImplementedError("drift/sync.py: apply_remote")
+    raise NotImplementedError("twinlog/sync.py: apply_remote")
 
 
 def reconcile(a: Replica, b: Replica) -> SyncReport:
@@ -72,4 +72,4 @@ def reconcile(a: Replica, b: Replica) -> SyncReport:
     and both trees have equal roots. Only ops in differing buckets are sent.
     Reconciling two already-equal replicas sends nothing and writes nothing.
     """
-    raise NotImplementedError("drift/sync.py: reconcile")
+    raise NotImplementedError("twinlog/sync.py: reconcile")

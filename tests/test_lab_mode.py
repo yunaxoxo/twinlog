@@ -9,8 +9,8 @@ from http.server import ThreadingHTTPServer
 
 import pytest
 
-from drift.server import Api, make_handler
-from drift.store import Store
+from twinlog.server import Api, make_handler
+from twinlog.store import Store
 
 TOKEN = "t0ken"
 
@@ -38,7 +38,7 @@ def post(port, path, body, token=TOKEN, content_type="application/json"):
     conn = HTTPConnection("127.0.0.1", port)
     headers = {"Host": f"127.0.0.1:{port}", "Content-Type": content_type}
     if token:
-        headers["X-Drift-Token"] = token
+        headers["X-Twinlog-Token"] = token
     conn.request("POST", path, body=json.dumps(body), headers=headers)
     resp = conn.getresponse()
     return resp.status, json.loads(resp.read())

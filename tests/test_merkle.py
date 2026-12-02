@@ -1,4 +1,4 @@
-"""Merkle anti-entropy tree (drift_core/src/merkle.rs)."""
+"""Merkle anti-entropy tree (twinlog_core/src/merkle.rs)."""
 
 from __future__ import annotations
 

@@ -1,6 +1,6 @@
 """The split-brain lab: a directory of replicas and a scripted scenario. Finished plumbing.
 
-``drift lab seed .drift`` creates three replicas and plays a scenario that
+``twinlog lab seed .twinlog`` creates three replicas and plays a scenario that
 exercises every rule at once: two devices edit offline (one of them the same
 cell), an agent proposes changes, a row is deleted on one side while edited on
 the other. It needs the clock (Phase 1) to stamp anything; until then it stops
@@ -13,8 +13,8 @@ import json
 from collections.abc import Callable
 from pathlib import Path
 
-from drift.replica import Replica
-from drift.store import Store
+from twinlog.replica import Replica
+from twinlog.store import Store
 
 LAB = {"laptop": 1, "phone": 2, "desk": 3}
 """Replica name -> node id."""
@@ -70,7 +70,7 @@ def seed(directory: Path) -> dict[str, Replica]:
 
 
 # Links between replicas -------------------------------------------------------
-# A cut link only stops the lab's own sync button and `drift sync` from the lab page; it is how
+# A cut link only stops the lab's own sync button and `twinlog sync` from the lab page; it is how
 # the split-brain lab models a network partition. Stored next to the replicas, one file.
 
 LINKS_FILE = ".links.json"

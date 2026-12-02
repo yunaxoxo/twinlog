@@ -45,8 +45,8 @@ export function Quarantine({ source, replica, writable, onChange }: { source: So
               </span>
             ) : (
               <span className="command">
-                <code className="hint">drift approve -r {replica}.db {c.op_id} --reviewer you</code>
-                <button type="button" className="copy" onClick={() => void navigator.clipboard?.writeText(`drift approve -r ${replica}.db ${c.op_id} --reviewer you`)}>
+                <code className="hint">twinlog approve -r {replica}.db {c.op_id} --reviewer you</code>
+                <button type="button" className="copy" onClick={() => void navigator.clipboard?.writeText(`twinlog approve -r ${replica}.db ${c.op_id} --reviewer you`)}>
                   Copy
                 </button>
               </span>

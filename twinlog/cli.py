@@ -1,7 +1,7 @@
-"""The ``drift`` command. Finished plumbing over the modules that hold the logic.
+"""The ``twinlog`` command. Finished plumbing over the modules that hold the logic.
 
 Standard output carries data only (JSON, JSON lines); messages go to standard
-error. Exit codes: 0 success, 1 a drift error (including an unbuilt stub, a
+error. Exit codes: 0 success, 1 a twinlog error (including an unbuilt stub, a
 skewed clock or an unknown op), 2 a usage error (argparse's own).
 """
 
@@ -12,13 +12,13 @@ import json
 import sys
 from pathlib import Path
 
-from drift import lab, mcp, review, server, sync
-from drift.errors import DriftError, StubNotImplementedError, stub_name
-from drift.model import Scalar
-from drift.replica import Replica
-from drift.store import Store
+from twinlog import lab, mcp, review, server, sync
+from twinlog.errors import StubNotImplementedError, TwinlogError, stub_name
+from twinlog.model import Scalar
+from twinlog.replica import Replica
+from twinlog.store import Store
 
-DEFAULT_REPLICA = Path(".drift/replica.db")
+DEFAULT_REPLICA = Path(".twinlog/replica.db")
 
 
 def _value(text: str) -> Scalar:
@@ -32,7 +32,7 @@ def _value(text: str) -> Scalar:
 
 def _open(path: Path) -> Replica:
     if not path.exists():
-        raise DriftError(f"no replica at {path}; run `drift init {path}`")
+        raise TwinlogError(f"no replica at {path}; run `twinlog init {path}`")
     return Replica(Store(path))
 
 
@@ -42,7 +42,7 @@ def _print_json(data: object) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="drift", description="Local-first sync engine.")
+    p = argparse.ArgumentParser(prog="twinlog", description="Local-first sync engine.")
     sub = p.add_subparsers(dest="command", required=True)
 
     def replica_arg(sp: argparse.ArgumentParser) -> None:
@@ -89,7 +89,7 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("b", type=Path)
 
     sp = sub.add_parser("lab", help="create the split-brain lab and play its scenario")
-    sp.add_argument("directory", type=Path, nargs="?", default=Path(".drift/lab"))
+    sp.add_argument("directory", type=Path, nargs="?", default=Path(".twinlog/lab"))
 
     sp = sub.add_parser(
         "mcp", help="serve one replica to an AI agent over MCP (stdio); its edits are quarantined"
@@ -100,7 +100,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
 
     sp = sub.add_parser("ui", help="serve the lab page for a directory of replicas")
-    sp.add_argument("directory", type=Path, nargs="?", default=Path(".drift/lab"))
+    sp.add_argument("directory", type=Path, nargs="?", default=Path(".twinlog/lab"))
     sp.add_argument("--host", default="127.0.0.1")
     sp.add_argument("--port", type=int, default=8766)
     sp.add_argument(
@@ -116,7 +116,7 @@ def run(args: argparse.Namespace) -> None:
         case "init":
             Store(args.replica).init_replica(args.node, args.name)
             print(
-                f"drift: replica {args.name!r} (node {args.node}) at {args.replica}",
+                f"twinlog: replica {args.name!r} (node {args.node}) at {args.replica}",
                 file=sys.stderr,
             )
         case "set":
@@ -148,17 +148,17 @@ def run(args: argparse.Namespace) -> None:
             _print_json(report.__dict__)
         case "lab":
             if any(args.directory.glob("*.db")):
-                raise DriftError(
+                raise TwinlogError(
                     f"{args.directory} already holds replicas; pick an empty directory"
                 )
             lab.seed(args.directory)
             print(
-                f"drift: lab seeded in {args.directory}; `drift ui {args.directory}`",
+                f"twinlog: lab seeded in {args.directory}; `twinlog ui {args.directory}`",
                 file=sys.stderr,
             )
         case "mcp":
             if not args.agent.replace("-", "").replace("_", "").isalnum():
-                raise DriftError("--agent may contain only letters, digits, - and _")
+                raise TwinlogError("--agent may contain only letters, digits, - and _")
             mcp.run(_open(args.replica), args.agent)
         case "ui":
             server.serve(args.directory, args.host, args.port, lab_mode=args.lab)
@@ -168,16 +168,16 @@ def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     try:
         run(args)
-    except DriftError as exc:
-        print(f"drift: {exc}", file=sys.stderr)
+    except TwinlogError as exc:
+        print(f"twinlog: {exc}", file=sys.stderr)
         return 1
     except BaseException as exc:  # Rust todo!() and the skew error arrive here
         stub = stub_name(exc)
         if stub is not None:
-            print(f"drift: {StubNotImplementedError(stub)}", file=sys.stderr)
+            print(f"twinlog: {StubNotImplementedError(stub)}", file=sys.stderr)
             return 1
         if type(exc).__name__ in {"ClockSkewError", "ClockOverflowError"}:
-            print(f"drift: {exc}", file=sys.stderr)
+            print(f"twinlog: {exc}", file=sys.stderr)
             return 1
         raise
     return 0

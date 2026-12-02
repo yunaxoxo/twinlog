@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import json
 
-from drift.cli import main
-from drift.store import Store
 from tests.helpers import op
+from twinlog.cli import main
+from twinlog.store import Store
 
 
 def test_init_and_log_jsonl(tmp_path, capsys) -> None:
@@ -24,7 +24,7 @@ def test_init_and_log_jsonl(tmp_path, capsys) -> None:
 
 def test_missing_replica_is_exit_1(tmp_path, capsys) -> None:
     assert main(["log", "-r", str(tmp_path / "none.db")]) == 1
-    assert "drift init" in capsys.readouterr().err
+    assert "twinlog init" in capsys.readouterr().err
 
 
 def test_an_unbuilt_stub_is_reported_not_raised(tmp_path, capsys) -> None:

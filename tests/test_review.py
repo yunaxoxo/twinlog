@@ -1,12 +1,12 @@
-"""Quarantine review (drift/review.py). Needs the clock, so it also waits on Phase 1."""
+"""Quarantine review (twinlog/review.py). Needs the clock, so it also waits on Phase 1."""
 
 from __future__ import annotations
 
 import pytest
 
-from drift import review
-from drift.errors import DriftError, UnknownOpError
 from tests.helpers import call_or_skip, replica
+from twinlog import review
+from twinlog.errors import TwinlogError, UnknownOpError
 
 
 @pytest.fixture
@@ -44,6 +44,6 @@ def test_unknown_and_double_reviews_raise(laptop) -> None:
         call_or_skip(review.approve, laptop, "nope", "sam")
     proposed = call_or_skip(laptop.set, "tasks", "t1", "title", "x", actor="agent:planner")
     call_or_skip(review.reject, laptop, proposed.op_id, "sam")
-    with pytest.raises(DriftError):
+    with pytest.raises(TwinlogError):
         review.approve(laptop, proposed.op_id, "sam")
     assert laptop.store.committed() == []

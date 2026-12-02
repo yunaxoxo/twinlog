@@ -1,13 +1,13 @@
-"""Materializing the log (drift/fold.py). Pure functions: no clock or extension needed."""
+"""Materializing the log (twinlog/fold.py). Pure functions: no clock or extension needed."""
 
 from __future__ import annotations
 
 from hypothesis import given
 from hypothesis import strategies as st
 
-from drift import fold
-from drift.model import Hlc
 from tests.helpers import call_or_skip, op
+from twinlog import fold
+from twinlog.model import Hlc
 
 
 def test_last_writer_wins_per_cell() -> None:

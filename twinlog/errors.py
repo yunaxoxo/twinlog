@@ -3,18 +3,18 @@
 from __future__ import annotations
 
 
-class DriftError(Exception):
+class TwinlogError(Exception):
     """Base class. The CLI prints the message and exits 1."""
 
 
-class NativeExtensionMissingError(DriftError):
+class NativeExtensionMissingError(TwinlogError):
     def __init__(self) -> None:
         super().__init__(
-            "drift._core is not built. Run `maturin develop` (or `uv pip install -e '.[dev]'`)."
+            "twinlog._core is not built. Run `maturin develop` (or `uv pip install -e '.[dev]'`)."
         )
 
 
-class StubNotImplementedError(DriftError):
+class StubNotImplementedError(TwinlogError):
     """A hand-written piece is still a stub (Python `NotImplementedError` or Rust `todo!()`)."""
 
     def __init__(self, what: str) -> None:
@@ -22,7 +22,7 @@ class StubNotImplementedError(DriftError):
         super().__init__(f"not built yet: {what}")
 
 
-class UnknownOpError(DriftError):
+class UnknownOpError(TwinlogError):
     def __init__(self, op_id: str) -> None:
         super().__init__(f"no quarantined op {op_id!r}")
 

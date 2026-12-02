@@ -56,14 +56,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "drift_core"
-version = "0.1.0"
-dependencies = [
- "blake3",
- "pyo3",
-]
-
-[[package]]
 name = "find-msvc-tools"
 version = "0.1.16"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -196,6 +188,14 @@ name = "target-lexicon"
 version = "0.13.6"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8c447be3a2abfa84b2d91680c56600bd6b2873866de27b36ec911be705e291da"
+
+[[package]]
+name = "twinlog_core"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "pyo3",
+]
 
 [[package]]
 name = "unicode-ident"

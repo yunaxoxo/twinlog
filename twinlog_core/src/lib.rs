@@ -1,6 +1,6 @@
-//! # drift_core: the native half of drift
+//! # twinlog_core: the native half of twinlog
 //!
-//! Python imports this crate as `drift._core`.
+//! Python imports this crate as `twinlog._core`.
 //!
 //! | File        | Status                                                  |
 //! |-------------|---------------------------------------------------------|
@@ -13,7 +13,7 @@
 //! Only this file touches Python. `hlc.rs` and `merkle.rs` are plain Rust,
 //! testable with `cargo test` and free of `Python<'py>` tokens.
 //!
-//! ## Python-visible API (mirrored in `drift/_core.pyi`)
+//! ## Python-visible API (mirrored in `twinlog/_core.pyi`)
 //!
 //! ```python
 //! hlc_tick(node, last, now_ms) -> (wall_ms, logical, node)

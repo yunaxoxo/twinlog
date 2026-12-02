@@ -1,4 +1,4 @@
-"""The data drift is made of. Finished; every other module builds on these shapes.
+"""The data twinlog is made of. Finished; every other module builds on these shapes.
 
 An :class:`Op` is one immutable entry of a log. There are two logs per replica:
 
@@ -70,7 +70,7 @@ class Op:
         return cls(hlc=Hlc(int(wall_ms), int(logical), int(node)), **fields)  # type: ignore[arg-type]
 
     def line(self) -> str:
-        """One JSON line, keys sorted, for ``drift log --jsonl``."""
+        """One JSON line, keys sorted, for ``twinlog log --jsonl``."""
         return json.dumps(self.to_json(), sort_keys=True, separators=(",", ":"))
 
 

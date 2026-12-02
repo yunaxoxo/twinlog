@@ -1,8 +1,8 @@
-"""``drift mcp``: a Model Context Protocol server over stdio, for AI agents. Finished plumbing.
+"""``twinlog mcp``: a Model Context Protocol server over stdio, for AI agents. Finished plumbing.
 
 An agent reads rows and proposes edits. Every edit it makes is written as
 ``agent:<name>``, so it lands in the quarantine log and waits for a person
-(``drift pending`` / ``drift approve``, or the lab page). The agent cannot
+(``twinlog pending`` / ``twinlog approve``, or the lab page). The agent cannot
 choose its actor and cannot write to the committed log.
 
 Standard output carries JSON-RPC lines only; messages go to standard error.
@@ -14,15 +14,15 @@ import json
 import sys
 from typing import IO, Any
 
-from drift import __version__
-from drift.errors import DriftError, stub_name
-from drift.replica import Replica
+from twinlog import __version__
+from twinlog.errors import TwinlogError, stub_name
+from twinlog.replica import Replica
 
 PROTOCOL = "2025-06-18"
 
 TOOLS: list[dict[str, Any]] = [
     {
-        "name": "drift_rows",
+        "name": "twinlog_rows",
         "description": "The current rows of one table (or every table), as JSON.",
         "inputSchema": {
             "type": "object",
@@ -32,7 +32,7 @@ TOOLS: list[dict[str, Any]] = [
         "annotations": {"readOnlyHint": True},
     },
     {
-        "name": "drift_propose_set",
+        "name": "twinlog_propose_set",
         "description": "Propose writing one cell. The edit waits for a person to approve it.",
         "inputSchema": {
             "type": "object",
@@ -48,7 +48,7 @@ TOOLS: list[dict[str, Any]] = [
         "annotations": {"readOnlyHint": False, "destructiveHint": False},
     },
     {
-        "name": "drift_propose_delete",
+        "name": "twinlog_propose_delete",
         "description": "Propose deleting one row. The deletion waits for a person to approve it.",
         "inputSchema": {
             "type": "object",
@@ -59,7 +59,7 @@ TOOLS: list[dict[str, Any]] = [
         "annotations": {"readOnlyHint": False, "destructiveHint": False},
     },
     {
-        "name": "drift_my_pending",
+        "name": "twinlog_my_pending",
         "description": "Edits this agent proposed that no person has reviewed yet.",
         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False},
         "annotations": {"readOnlyHint": True},
@@ -85,11 +85,11 @@ class Server:
 
     def call(self, name: str, args: dict[str, Any]) -> object:
         match name:
-            case "drift_rows":
+            case "twinlog_rows":
                 rows = self.replica.state()
                 table = args.get("table")
                 return rows if table is None else {table: rows.get(str(table), {})}
-            case "drift_propose_set":
+            case "twinlog_propose_set":
                 value = args.get("value")
                 if not (value is None or isinstance(value, str | int | float | bool)):
                     raise ToolError("value must be a JSON scalar")
@@ -101,12 +101,12 @@ class Server:
                     actor=self.actor,
                 )
                 return {"op_id": op.op_id, "status": "waiting for a person to approve"}
-            case "drift_propose_delete":
+            case "twinlog_propose_delete":
                 op = self.replica.delete(
                     _string(args, "table"), _string(args, "row_id"), actor=self.actor
                 )
                 return {"op_id": op.op_id, "status": "waiting for a person to approve"}
-            case "drift_my_pending":
+            case "twinlog_my_pending":
                 return [c.__dict__ for c in self.replica.pending() if c.actor == self.actor]
         raise ToolError(f"no tool {name!r}")
 
@@ -125,7 +125,7 @@ class Server:
                 {
                     "protocolVersion": params.get("protocolVersion", PROTOCOL),
                     "capabilities": {"tools": {}},
-                    "serverInfo": {"name": "drift", "version": __version__},
+                    "serverInfo": {"name": "twinlog", "version": __version__},
                 }
             )
         if method == "ping":
@@ -143,7 +143,7 @@ class Server:
                 }
             try:
                 text, failed = json.dumps(self.call(name, args)), False
-            except (ToolError, DriftError) as exc:
+            except (ToolError, TwinlogError) as exc:
                 text, failed = str(exc), True
             except BaseException as exc:  # an unbuilt stub, or the clock refusing
                 stub = stub_name(exc)
@@ -152,7 +152,7 @@ class Server:
                     "ClockOverflowError",
                 }:
                     raise
-                text, failed = (f"drift is not built yet: {stub}" if stub else str(exc)), True
+                text, failed = (f"twinlog is not built yet: {stub}" if stub else str(exc)), True
             return result({"content": [{"type": "text", "text": text}], "isError": failed})
         return {
             "jsonrpc": "2.0",

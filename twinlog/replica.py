@@ -1,4 +1,4 @@
-"""One replica: local writes and reads over a :class:`~drift.store.Store`. Finished glue.
+"""One replica: local writes and reads over a :class:`~twinlog.store.Store`. Finished glue.
 
 Every write is one transaction: tick the clock, allocate an op id, append the
 op, persist the clock. Whether the op lands in the committed log or the
@@ -9,9 +9,9 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from drift import clock, fold
-from drift.model import CellChange, Hlc, Op, Rows, Scalar
-from drift.store import Store
+from twinlog import clock, fold
+from twinlog.model import CellChange, Hlc, Op, Rows, Scalar
+from twinlog.store import Store
 
 AGENT_PREFIX = "agent:"
 

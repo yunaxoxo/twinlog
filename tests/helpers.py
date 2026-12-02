@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from drift.errors import stub_name
-from drift.model import Hlc, Op
-from drift.replica import Replica
-from drift.store import Store
+from twinlog.errors import stub_name
+from twinlog.model import Hlc, Op
+from twinlog.replica import Replica
+from twinlog.store import Store
 
 
 def call_or_skip(fn, *args, **kwargs):

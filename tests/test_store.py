@@ -5,10 +5,10 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from drift import store as store_module
-from drift.model import Hlc, Op, Review
-from drift.store import Store
 from tests.helpers import op
+from twinlog import store as store_module
+from twinlog.model import Hlc, Op, Review
+from twinlog.store import Store
 
 
 def make(tmp_path: Path) -> Store:

@@ -1,10 +1,10 @@
 [build-system]
-# maturin compiles drift_core/ into drift/_core.*.so
+# maturin compiles twinlog_core/ into twinlog/_core.*.so
 requires = ["maturin>=1.9.4,<2.0"]
 build-backend = "maturin"
 
 [project]
-name = "drift"
+name = "twinlog"
 description = "Local-first sync engine: an append-only causal log, Hybrid Logical Clocks and a quarantined lane for AI edits"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -16,11 +16,11 @@ dependencies = []
 dev = ["maturin>=1.9.4,<2.0", "pytest>=8.0", "hypothesis>=6.100", "ruff>=0.6"]
 
 [project.scripts]
-drift = "drift.cli:main"
+twinlog = "twinlog.cli:main"
 
 [tool.maturin]
-manifest-path = "drift_core/Cargo.toml"
-module-name = "drift._core"
+manifest-path = "twinlog_core/Cargo.toml"
+module-name = "twinlog._core"
 python-source = "."
 
 [tool.pytest.ini_options]

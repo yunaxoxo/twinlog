@@ -1,4 +1,4 @@
-# drift
+# twinlog
 
 **A local-first sync engine: an append-only causal log, Hybrid Logical Clocks, and a quarantined lane for AI edits.**
 
@@ -28,10 +28,10 @@ shows a bundled sample and names the piece it is waiting for.
 | Part | State |
 |---|---|
 | Storage, replica plumbing, CLI, local API, lab page, tests, CI | complete |
-| Hybrid Logical Clock (`drift_core/src/hlc.rs`) | in progress |
-| Fold, time travel, shadow view (`drift/fold.py`) | in progress |
-| Quarantine review (`drift/review.py`) | in progress |
-| Merkle tree (`drift_core/src/merkle.rs`) and sync (`drift/sync.py`) | in progress |
+| Hybrid Logical Clock (`twinlog_core/src/hlc.rs`) | in progress |
+| Fold, time travel, shadow view (`twinlog/fold.py`) | in progress |
+| Quarantine review (`twinlog/review.py`) | in progress |
+| Merkle tree (`twinlog_core/src/merkle.rs`) and sync (`twinlog/sync.py`) | in progress |
 | Convergence chaos tests, network transport | planned |
 
 ## The rules
@@ -58,67 +58,67 @@ After editing Rust: `maturin develop --release`. The scaffold is healthy when th
 ```bash
 cargo clippy --all-targets -- -D warnings && cargo test
 ruff check . && pytest -ra
-(cd web && npm ci && npm run build) # strict TypeScript, then the lab page into drift/ui/static
+(cd web && npm ci && npm run build) # strict TypeScript, then the lab page into twinlog/ui/static
 ```
 
 Once the engine is written:
 
 ```bash
-drift lab .drift/lab                # three replicas, a partition, an agent, a delete
-drift sync .drift/lab/laptop.db .drift/lab/phone.db
-drift pending -r .drift/lab/laptop.db
-drift approve -r .drift/lab/laptop.db 00000001-4 --reviewer you
-drift state -r .drift/lab/laptop.db --at 1767225602400.0000@2
-drift ui .drift/lab                 # http://127.0.0.1:8766
+twinlog lab .twinlog/lab                # three replicas, a partition, an agent, a delete
+twinlog sync .twinlog/lab/laptop.db .twinlog/lab/phone.db
+twinlog pending -r .twinlog/lab/laptop.db
+twinlog approve -r .twinlog/lab/laptop.db 00000001-4 --reviewer you
+twinlog state -r .twinlog/lab/laptop.db --at 1767225602400.0000@2
+twinlog ui .twinlog/lab                 # http://127.0.0.1:8766
 ```
 
 ## Command line
 
-Standard output carries data only; messages go to standard error. Exit codes: `0` success, `1` a drift error
+Standard output carries data only; messages go to standard error. Exit codes: `0` success, `1` a twinlog error
 (including a rejected clock, an unknown op, or an unbuilt piece), `2` a usage error.
 
 | Command | Does |
 |---|---|
-| `drift init -r PATH --name N --node ID` | create a replica |
-| `drift set -r PATH TABLE ROW COLUMN VALUE [--actor A]` | write a cell; `--actor agent:x` quarantines it |
-| `drift delete -r PATH TABLE ROW [--actor A]` | delete a row |
-| `drift log -r PATH [--quarantine]` | the log as JSON lines, in timestamp order |
-| `drift state -r PATH [--at HLC]` | materialized rows, now or at any past timestamp |
-| `drift pending -r PATH` | what each pending agent edit would change |
-| `drift approve` / `drift reject -r PATH OP_ID --reviewer R` | review an agent edit |
-| `drift sync A B` | reconcile two replicas |
-| `drift lab [DIR]` | create the lab and play its scenario |
-| `drift mcp -r PATH [--agent NAME]` | serve a replica to an AI agent over MCP; every edit it makes is quarantined |
-| `drift ui [DIR] [--lab]` | serve the lab page; `--lab` lets the page write, sync, cut links and review |
+| `twinlog init -r PATH --name N --node ID` | create a replica |
+| `twinlog set -r PATH TABLE ROW COLUMN VALUE [--actor A]` | write a cell; `--actor agent:x` quarantines it |
+| `twinlog delete -r PATH TABLE ROW [--actor A]` | delete a row |
+| `twinlog log -r PATH [--quarantine]` | the log as JSON lines, in timestamp order |
+| `twinlog state -r PATH [--at HLC]` | materialized rows, now or at any past timestamp |
+| `twinlog pending -r PATH` | what each pending agent edit would change |
+| `twinlog approve` / `twinlog reject -r PATH OP_ID --reviewer R` | review an agent edit |
+| `twinlog sync A B` | reconcile two replicas |
+| `twinlog lab [DIR]` | create the lab and play its scenario |
+| `twinlog mcp -r PATH [--agent NAME]` | serve a replica to an AI agent over MCP; every edit it makes is quarantined |
+| `twinlog ui [DIR] [--lab]` | serve the lab page; `--lab` lets the page write, sync, cut links and review |
 
 ```bash
-drift log -r .drift/lab/laptop.db | jq -r 'select(.actor | startswith("agent:") | not) | .op_id'
+twinlog log -r .twinlog/lab/laptop.db | jq -r 'select(.actor | startswith("agent:") | not) | .op_id'
 ```
 
 ## Agents over MCP
 
-`drift mcp` serves one replica to an AI agent over the Model Context Protocol (stdio). The agent gets four tools:
-`drift_rows` (read, marked read-only), `drift_propose_set` and `drift_propose_delete` (written as `agent:<name>`, so
-they land in the quarantine log), and `drift_my_pending`. It cannot choose its actor or write to the committed log; a
-person approves or rejects each edit with `drift approve`, `drift reject` or the lab page.
+`twinlog mcp` serves one replica to an AI agent over the Model Context Protocol (stdio). The agent gets four tools:
+`twinlog_rows` (read, marked read-only), `twinlog_propose_set` and `twinlog_propose_delete` (written as `agent:<name>`, so
+they land in the quarantine log), and `twinlog_my_pending`. It cannot choose its actor or write to the committed log; a
+person approves or rejects each edit with `twinlog approve`, `twinlog reject` or the lab page.
 
 ```json
-{ "mcpServers": { "drift": { "command": "drift", "args": ["mcp", "-r", ".drift/lab/laptop.db", "--agent", "planner"] } } }
+{ "mcpServers": { "twinlog": { "command": "twinlog", "args": ["mcp", "-r", ".twinlog/lab/laptop.db", "--agent", "planner"] } } }
 ```
 
 ## Layout
 
 | Path | Holds |
 |---|---|
-| `drift_core/` | The PyO3 crate, imported as `drift._core`: `lib.rs` (the finished Python boundary), `hlc.rs`, `merkle.rs`. |
-| `drift/` | `model.py` (entries, timestamps), `store.py` (SQLite, append-only), `clock.py`, `replica.py` (local writes), `fold.py`, `review.py`, `sync.py`, `lab.py`, `server.py`, `mcp.py`, `cli.py`. |
-| `drift/ui/static/` | The built lab page. |
+| `twinlog_core/` | The PyO3 crate, imported as `twinlog._core`: `lib.rs` (the finished Python boundary), `hlc.rs`, `merkle.rs`. |
+| `twinlog/` | `model.py` (entries, timestamps), `store.py` (SQLite, append-only), `clock.py`, `replica.py` (local writes), `fold.py`, `review.py`, `sync.py`, `lab.py`, `server.py`, `mcp.py`, `cli.py`. |
+| `twinlog/ui/static/` | The built lab page. |
 | `web/` | The lab page source: React and TypeScript. `src/sample.json` is the bundled sample. |
 | `tests/` | Contract tests. A test whose code is not written yet skips itself and names it. |
 
 ## Local API
 
-`drift ui` serves a read-only JSON API and the lab page from `127.0.0.1:8766`. Every replica is opened in SQLite's
+`twinlog ui` serves a read-only JSON API and the lab page from `127.0.0.1:8766`. Every replica is opened in SQLite's
 read-only mode; reviews and syncs happen in the CLI. On a loopback host, a request whose `Host` header is not a
 loopback name gets 403. An endpoint that needs an unbuilt piece answers 501 with `{"error", "stub"}`, and the page
 then shows its sample and says which piece it waits for. The TypeScript shapes are in `web/src/types.ts`.
@@ -131,8 +131,8 @@ then shows its sample and says which piece it waits for. The TypeScript shapes a
 | `GET /api/shadow?replica=` | `changes`: each pending agent edit as before and after |
 | `GET /api/roots` | each replica's Merkle root, hex |
 
-**Lab mode.** `drift ui --lab` binds to loopback only and prints a URL with a random session token in its fragment
-(`#token=...`). The page then sends the token in an `X-Drift-Token` header with each POST; a POST without it, or to a
+**Lab mode.** `twinlog ui --lab` binds to loopback only and prints a URL with a random session token in its fragment
+(`#token=...`). The page then sends the token in an `X-Twinlog-Token` header with each POST; a POST without it, or to a
 server started without `--lab`, is refused. `GET /api/lab` then reports `writable: true` and the `links` between
 replicas.
 
@@ -153,7 +153,7 @@ network, each pair connected or cut (in read-only mode just their states), with 
 agent (lab mode); time travel through one replica's log with the rows as they were after each entry; and the
 quarantine, each pending agent edit as before and after, with Approve and Reject in lab mode (or the CLI command
 otherwise). To change it:
-`cd web && npm run dev` (proxies `/api` to a running `drift ui`), then `npm run build`.
+`cd web && npm run dev` (proxies `/api` to a running `twinlog ui`), then `npm run build`.
 
 ## Author & License
 

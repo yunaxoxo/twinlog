@@ -2,7 +2,7 @@ import { useState } from "react";
 import { act } from "../api";
 import type { Lab, SampleReason } from "../types";
 
-/** `"drift/sync.py: tree"` → `"tree() in drift/sync.py"`; Rust paths stay as written. */
+/** `"twinlog/sync.py: tree"` → `"tree() in twinlog/sync.py"`; Rust paths stay as written. */
 const stubWords = (stub: string) => {
   const [file, fn] = stub.split(": ");
   return fn ? `${fn}() in ${file}` : stub;
@@ -37,7 +37,7 @@ export function Network({ lab, sample, onChange }: { lab: Lab; sample: SampleRea
           {sample?.kind === "stub" ? (
             <>Sample links · these controls unlock once <code>{stubWords(sample.stub)}</code> exists</>
           ) : (
-            <>Start <code>drift ui --lab</code> and open the URL it prints to cut links, sync and review here</>
+            <>Start <code>twinlog ui --lab</code> and open the URL it prints to cut links, sync and review here</>
           )}
         </p>
       )}

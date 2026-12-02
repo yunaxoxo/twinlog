@@ -26,7 +26,7 @@ class StubError extends Error {
 async function getJson<T>(url: string): Promise<T> {
   const response = await fetch(url, { headers: { Accept: "application/json" } });
   if (!(response.headers.get("content-type") ?? "").includes("application/json")) {
-    throw new TypeError("no drift server here"); // a static host answers /api with HTML
+    throw new TypeError("no twinlog server here"); // a static host answers /api with HTML
   }
   const body = (await response.json()) as { error?: string; stub?: string };
   if (response.status === 501 && body.stub) throw new StubError(body.stub);
@@ -34,25 +34,25 @@ async function getJson<T>(url: string): Promise<T> {
   return body as T;
 }
 
-/** The lab session token from the URL fragment (`#token=...`), printed by `drift ui --lab`. */
+/** The lab session token from the URL fragment (`#token=...`), printed by `twinlog ui --lab`. */
 const token = new URLSearchParams(location.hash.slice(1)).get("token");
 
 export type ActResult = { ok: true } | { ok: false; message: string };
 
 /** One lab action. Errors come back as a sentence for the page, never as an exception. */
 export async function act(path: string, body: Record<string, unknown>): Promise<ActResult> {
-  if (!token) return { ok: false, message: "Open the URL `drift ui --lab` printed: it carries the session token." };
+  if (!token) return { ok: false, message: "Open the URL `twinlog ui --lab` printed: it carries the session token." };
   try {
     const response = await fetch(`api/lab/${path}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Drift-Token": token },
+      headers: { "Content-Type": "application/json", "X-Twinlog-Token": token },
       body: JSON.stringify(body),
     });
     if (response.ok) return { ok: true };
     const reply = (await response.json().catch(() => ({}))) as { error?: string };
     return { ok: false, message: reply.error ?? `HTTP ${response.status}` };
   } catch {
-    return { ok: false, message: "The drift server stopped." };
+    return { ok: false, message: "The twinlog server stopped." };
   }
 }
 

@@ -1,12 +1,12 @@
 [package]
-name = "drift_core"
+name = "twinlog_core"
 version = "0.1.0"
 edition = "2024"
-description = "Hybrid Logical Clock and Merkle anti-entropy primitives for drift"
+description = "Hybrid Logical Clock and Merkle anti-entropy primitives for twinlog"
 publish = false
 
 [lib]
-# Imported from Python as `drift._core`. Must match the `#[pymodule]` name in
+# Imported from Python as `twinlog._core`. Must match the `#[pymodule]` name in
 # src/lib.rs and `module-name` in ../pyproject.toml.
 name = "_core"
 crate-type = ["cdylib", "rlib"]

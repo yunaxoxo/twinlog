@@ -2,12 +2,12 @@
 
 Two modes.
 
-* ``drift ui`` is read-only: GET only, every replica opened in SQLite's read-only
+* ``twinlog ui`` is read-only: GET only, every replica opened in SQLite's read-only
   mode. Writes, reviews and syncs happen in the CLI.
-* ``drift ui --lab`` also accepts a few POSTs, so the page can write a cell, cut
+* ``twinlog ui --lab`` also accepts a few POSTs, so the page can write a cell, cut
   or reconnect a link, sync a pair and review agent edits. It binds to loopback
   only, prints a URL carrying a random per-session token, and refuses any POST
-  without that token in the ``X-Drift-Token`` header (a cross-site page cannot
+  without that token in the ``X-Twinlog-Token`` header (a cross-site page cannot
   set that header without a preflight the server never grants).
 
 In both modes a request whose ``Host`` is not a loopback name gets 403 (DNS
@@ -29,12 +29,12 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
-from drift import __version__, lab, review, sync
-from drift.errors import DriftError, stub_name
-from drift.lab import open_lab
-from drift.model import Hlc, Op, Scalar
-from drift.replica import Replica
-from drift.store import Store
+from twinlog import __version__, lab, review, sync
+from twinlog.errors import TwinlogError, stub_name
+from twinlog.lab import open_lab
+from twinlog.model import Hlc, Op, Scalar
+from twinlog.replica import Replica
+from twinlog.store import Store
 
 STATIC = Path(__file__).parent / "ui" / "static"
 LOOPBACK = {"127.0.0.1", "localhost", "[::1]"}
@@ -206,7 +206,7 @@ def make_handler(
     allowed_hosts = {f"{h}:{port}" for h in LOOPBACK} | LOOPBACK
 
     class Handler(BaseHTTPRequestHandler):
-        server_version = f"drift/{__version__}"
+        server_version = f"twinlog/{__version__}"
 
         def log_message(self, format: str, *args: object) -> None:  # noqa: A002  never log requests
             pass
@@ -235,7 +235,7 @@ def make_handler(
                 self._json(200, call())
             except ApiError as exc:
                 self._json(exc.status, {"error": str(exc), "stub": exc.stub})
-            except DriftError as exc:
+            except TwinlogError as exc:
                 self._json(422, {"error": str(exc)})
             except (
                 BaseException
@@ -266,7 +266,7 @@ def make_handler(
             if token is None or route is None:
                 self._json(405, {"error": "this server is read-only; start it with --lab"})
                 return
-            sent = self.headers.get("X-Drift-Token", "")
+            sent = self.headers.get("X-Twinlog-Token", "")
             if not hmac.compare_digest(sent.encode(), token.encode()):
                 self._json(403, {"error": "missing or wrong lab token"})
                 return
@@ -309,13 +309,13 @@ def serve(
 ) -> None:
     loopback_only = host in {"127.0.0.1", "localhost", "::1"}
     if lab_mode and not loopback_only:
-        raise DriftError("--lab only binds to loopback (127.0.0.1, localhost, ::1)")
+        raise TwinlogError("--lab only binds to loopback (127.0.0.1, localhost, ::1)")
     if not loopback_only:
-        print(f"drift: serving on {host}; any Host name is accepted", file=sys.stderr)
+        print(f"twinlog: serving on {host}; any Host name is accepted", file=sys.stderr)
     token = secrets.token_urlsafe(24) if lab_mode else None
     handler = make_handler(Api(directory, writable=lab_mode), port, loopback_only, token)
     httpd = ThreadingHTTPServer((host, port), handler)
     url = f"http://127.0.0.1:{port}/" + (f"#token={token}" if token else "")
-    print(f"drift lab on {url}  (Ctrl+C to stop)", file=sys.stderr)
+    print(f"twinlog lab on {url}  (Ctrl+C to stop)", file=sys.stderr)
     with contextlib.suppress(KeyboardInterrupt):
         httpd.serve_forever()

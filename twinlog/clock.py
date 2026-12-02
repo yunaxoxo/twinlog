@@ -11,13 +11,13 @@ from __future__ import annotations
 import time
 from types import ModuleType
 
-from drift.errors import NativeExtensionMissingError
-from drift.model import Hlc
+from twinlog.errors import NativeExtensionMissingError
+from twinlog.model import Hlc
 
 
 def native() -> ModuleType:
     try:
-        from drift import _core
+        from twinlog import _core
     except ImportError as exc:  # the extension was never built
         raise NativeExtensionMissingError() from exc
     return _core

@@ -1,7 +1,7 @@
 # Workspace root. The only member is the PyO3 extension crate, so `cargo test`,
 # `cargo clippy` and rust-analyzer all work from the repository root.
 [workspace]
-members = ["drift_core"]
+members = ["twinlog_core"]
 resolver = "3"
 
 [profile.release]

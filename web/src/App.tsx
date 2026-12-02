@@ -23,7 +23,7 @@ export function App() {
     return (
       <main className="shell">
         <div className="problem" role="alert">
-          <p>The drift server answered with an error: {error}</p>
+          <p>The twinlog server answered with an error: {error}</p>
           <button type="button" onClick={() => { setError(null); void reload(); }}>Try again</button>
         </div>
       </main>
@@ -36,13 +36,13 @@ export function App() {
     <main className="shell">
       <header className="top">
         <h1>
-          <img className="mark" src="./favicon.svg" alt="" width={22} height={22} />drift <span>split-brain lab</span>
+          <img className="mark" src="./favicon.svg" alt="" width={22} height={22} />twinlog <span>split-brain lab</span>
         </h1>
         <p className="source" role="status">
           {source.sample === null
             ? "Live replicas"
             : source.sample.kind === "offline"
-              ? <>Sample data · run <code>drift ui --lab .drift/lab</code> for yours</>
+              ? <>Sample data · run <code>twinlog ui --lab .twinlog/lab</code> for yours</>
               : `Sample data · ${source.sample.stub} is not built yet`}
         </p>
       </header>

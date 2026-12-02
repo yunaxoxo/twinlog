@@ -1,4 +1,4 @@
-"""`drift mcp` (finished plumbing): the protocol, and that an agent can only propose."""
+"""`twinlog mcp` (finished plumbing): the protocol, and that an agent can only propose."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import json
 import subprocess
 import sys
 
-from drift.store import Store
+from twinlog.store import Store
 
 
 class Raw:
@@ -21,7 +21,7 @@ def session(tmp_path, *messages, agent="planner"):
     Store(path).init_replica(1, "laptop")
     stdin = "".join((m.text if isinstance(m, Raw) else json.dumps(m)) + "\n" for m in messages)
     out = subprocess.run(
-        [sys.executable, "-m", "drift", "mcp", "-r", str(path), "--agent", agent],
+        [sys.executable, "-m", "twinlog", "mcp", "-r", str(path), "--agent", agent],
         input=stdin,
         capture_output=True,
         text=True,
@@ -54,16 +54,16 @@ def test_handshake_and_tool_list(tmp_path):
         {"jsonrpc": "2.0", "method": "notifications/initialized"},
         {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
     )
-    assert replies[0]["result"]["serverInfo"]["name"] == "drift"
+    assert replies[0]["result"]["serverInfo"]["name"] == "twinlog"
     tools = {t["name"]: t for t in replies[1]["result"]["tools"]}
     assert set(tools) == {
-        "drift_rows",
-        "drift_propose_set",
-        "drift_propose_delete",
-        "drift_my_pending",
+        "twinlog_rows",
+        "twinlog_propose_set",
+        "twinlog_propose_delete",
+        "twinlog_my_pending",
     }
-    assert tools["drift_rows"]["annotations"]["readOnlyHint"] is True
-    assert "actor" not in json.dumps(tools["drift_propose_set"]["inputSchema"]), (
+    assert tools["twinlog_rows"]["annotations"]["readOnlyHint"] is True
+    assert "actor" not in json.dumps(tools["twinlog_propose_set"]["inputSchema"]), (
         "an agent never picks its actor"
     )
 
@@ -72,7 +72,7 @@ def test_a_proposal_is_quarantined_or_names_the_missing_stub(tmp_path):
     out, replies = session(
         tmp_path,
         INIT,
-        call(2, "drift_propose_set", table="tasks", row_id="t1", column="title", value="x"),
+        call(2, "twinlog_propose_set", table="tasks", row_id="t1", column="title", value="x"),
     )
     result = replies[1]["result"]
     if result["isError"]:
@@ -87,7 +87,7 @@ def test_bad_arguments_are_tool_errors_not_crashes(tmp_path):
     out, replies = session(
         tmp_path,
         INIT,
-        call(2, "drift_propose_set", table="", row_id="t1", column="c", value=1),
+        call(2, "twinlog_propose_set", table="", row_id="t1", column="c", value=1),
         call(3, "no_such_tool"),
         Raw("not json"),
         [1, 2],

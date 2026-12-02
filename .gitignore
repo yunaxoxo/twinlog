@@ -13,11 +13,11 @@ __pycache__/
 /build/
 
 # Compiled extension that `maturin develop` drops into the package
-drift/_core*.so
-drift/_core*.pyd
+twinlog/_core*.so
+twinlog/_core*.pyd
 
 # Local replicas
-.drift/
+.twinlog/
 *.db
 *.db-wal
 *.db-shm

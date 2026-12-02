@@ -1,4 +1,4 @@
-# Type stub for the Rust extension (drift_core/src/lib.rs). Keep in step with it.
+# Type stub for the Rust extension (twinlog_core/src/lib.rs). Keep in step with it.
 
 Hlc = tuple[int, int, int]
 """(wall_ms, logical, node)"""

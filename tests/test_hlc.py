@@ -1,4 +1,4 @@
-"""Hybrid Logical Clock (drift_core/src/hlc.rs)."""
+"""Hybrid Logical Clock (twinlog_core/src/hlc.rs)."""
 
 from __future__ import annotations
 

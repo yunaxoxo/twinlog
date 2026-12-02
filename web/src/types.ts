@@ -1,4 +1,4 @@
-// Mirrors drift/model.py and drift/server.py. Keep field names identical.
+// Mirrors twinlog/model.py and twinlog/server.py. Keep field names identical.
 
 export type Scalar = string | number | boolean | null;
 export type Hlc = [wall_ms: number, logical: number, node: number];
@@ -52,7 +52,7 @@ export interface Link {
 
 export interface Lab {
   source: "live" | "sample";
-  /** True only under `drift ui --lab`: the page may write, sync, cut links and review. */
+  /** True only under `twinlog ui --lab`: the page may write, sync, cut links and review. */
   writable?: boolean;
   replicas: ReplicaLog[];
   links?: Link[];

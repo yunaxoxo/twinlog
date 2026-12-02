@@ -1,9 +1,9 @@
-"""Anti-entropy sync (drift/sync.py), and the convergence property it exists for."""
+"""Anti-entropy sync (twinlog/sync.py), and the convergence property it exists for."""
 
 from __future__ import annotations
 
-from drift import sync
 from tests.helpers import FakeClock, call_or_skip, replica
+from twinlog import sync
 
 
 def pair(tmp_path, native):

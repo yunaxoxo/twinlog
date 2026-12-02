@@ -3,7 +3,7 @@
 No ``UPDATE`` or ``DELETE`` statement touches ``committed``, ``quarantine`` or
 ``reviews``, and none may be added: the logs are append-only. Only the
 ``replica`` key-value table (node id, clock, sequence counter) is updated.
-Ordering, merging and materializing are not storage concerns; they live in :mod:`drift.fold`.
+Ordering, merging and materializing are not storage concerns; they live in :mod:`twinlog.fold`.
 
 The schema is deliberately plain. Which indexes the fold and the sync
 protocol need is a decision you make once you know their access patterns.
@@ -17,7 +17,7 @@ from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
 
-from drift.model import Hlc, Op, Review
+from twinlog.model import Hlc, Op, Review
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS replica (
@@ -119,7 +119,7 @@ class Store:
     def _get(self, key: str) -> str:
         row = self.db.execute("SELECT value FROM replica WHERE key = ?", (key,)).fetchone()
         if row is None:
-            raise KeyError(f"replica not initialised ({key}); run `drift init`")
+            raise KeyError(f"replica not initialised ({key}); run `twinlog init`")
         return row["value"]
 
     def _set(self, key: str, value: str) -> None:

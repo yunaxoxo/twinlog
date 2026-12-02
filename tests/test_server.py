@@ -9,9 +9,9 @@ from http.server import ThreadingHTTPServer
 
 import pytest
 
-from drift.server import Api, make_handler
-from drift.store import Store
 from tests.helpers import op
+from twinlog.server import Api, make_handler
+from twinlog.store import Store
 
 
 @pytest.fixture
@@ -57,6 +57,6 @@ def test_unknown_replica_is_404(server) -> None:
 def test_state_is_rows_or_names_its_stub(server) -> None:
     status, body = get(server, "/api/state?replica=laptop")
     if status == 501:
-        assert body["stub"] == "drift/fold.py: fold"
+        assert body["stub"] == "twinlog/fold.py: fold"
     else:
         assert body == {"rows": {"tasks": {"t1": {"title": "x"}}}}
