@@ -171,7 +171,7 @@ thead th { font-weight: 600; font-size: var(--text-xs); color: var(--text-2); bo
 
 /* Quarantine: ruled entries; the amber dot marks an agent */
 .changes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); border-top: var(--hairline) solid var(--line); }
-.changes li { padding: var(--space-4) 0; border-bottom: var(--hairline) solid var(--line); display: grid; gap: var(--space-2); font-size: var(--text-sm); }
+.changes li { padding: var(--space-4) 0; border-bottom: var(--hairline) solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2); font-size: var(--text-sm); }
 .changes li:last-child { border-bottom: 0; padding-bottom: 0; }
 .changes .op-actor, .op[data-agent] .op-actor { color: var(--agent); font-weight: 600; }
 :is(.changes, .op[data-agent]) .op-actor::before { content: ""; display: inline-block; width: 6px; height: 6px;
