@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link2, Unlink2 } from "lucide-react";
 import { act } from "../api";
 import type { Lab, SampleReason } from "../types";
 
@@ -8,13 +9,9 @@ const stubWords = (stub: string) => {
   return fn ? `${fn}() in ${file}` : stub;
 };
 
-/** A link between two replicas, drawn: two strokes that meet, or stop short when the link is cut. */
+/** A link between two replicas: joined, or broken when the link is cut. */
 function LinkIcon({ connected }: { connected: boolean }) {
-  return (
-    <svg className="link-icon" viewBox="0 0 22 12" aria-hidden="true">
-      {connected ? <path d="M2 4h18M20 4l-3-3M20 8H2M2 8l3 3" /> : <path d="M2 6h6M14 6h6M10 2l2 8" />}
-    </svg>
-  );
+  return connected ? <Link2 className="link-icon" aria-hidden="true" /> : <Unlink2 className="link-icon" aria-hidden="true" />;
 }
 
 /** The split-brain controls: every pair of replicas, connected or cut, and a sync button per pair. */
@@ -30,7 +27,7 @@ export function Network({ lab, sample, onChange }: { lab: Lab; sample: SampleRea
   };
 
   return (
-    <section aria-labelledby="net-h" className="network">
+    <section aria-labelledby="net-h" className="network panel">
       <h2 id="net-h">Network</h2>
       {!live && (
         <p className="empty">
@@ -62,7 +59,7 @@ export function Network({ lab, sample, onChange }: { lab: Lab; sample: SampleRea
             <button type="button" disabled={!live} onClick={() => run("link", { a: l.a, b: l.b, connected: !l.connected }, l.connected ? `Cut ${l.a} from ${l.b}` : `Reconnected ${l.a} and ${l.b}`)}>
               {l.connected ? "Cut" : "Reconnect"}
             </button>
-            <button type="button" disabled={!live || !l.connected} onClick={() => run("sync", { a: l.a, b: l.b }, `Synced ${l.a} and ${l.b}`)}>
+            <button type="button" className="primary" disabled={!live || !l.connected} onClick={() => run("sync", { a: l.a, b: l.b }, `Synced ${l.a} and ${l.b}`)}>
               Sync
             </button>
           </li>
@@ -110,7 +107,7 @@ function WriteForm({ lab, live, run }: { lab: Lab; live: boolean; run: (p: strin
         <input type="checkbox" checked={asAgent} onChange={(e) => setAsAgent(e.target.checked)} disabled={!live} />
         as an agent
       </label>
-      <button type="submit" disabled={!live || !/^[^/]+\/[^.]+\..+$/.test(cell.trim())}>Write</button>
+      <button type="submit" className="primary" disabled={!live || !/^[^/]+\/[^.]+\..+$/.test(cell.trim())}>Write</button>
     </form>
   );
 }

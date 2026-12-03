@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Copy } from "lucide-react";
 import { act, type Source } from "../api";
 import type { CellChange } from "../types";
 import { show } from "./OpRow";
@@ -40,14 +41,14 @@ export function Quarantine({ source, replica, writable, onChange }: { source: So
             )}
             {writable ? (
               <span className="actions">
-                <button type="button" onClick={() => review(c.op_id, "approve")}>Approve</button>
+                <button type="button" className="primary" onClick={() => review(c.op_id, "approve")}>Approve</button>
                 <button type="button" onClick={() => review(c.op_id, "reject")}>Reject</button>
               </span>
             ) : (
               <span className="command">
                 <code className="hint">twinlog approve -r {replica}.db {c.op_id} --reviewer you</code>
-                <button type="button" className="copy" onClick={() => void navigator.clipboard?.writeText(`twinlog approve -r ${replica}.db ${c.op_id} --reviewer you`)}>
-                  Copy
+                <button type="button" className="copy" aria-label="Copy command" onClick={() => void navigator.clipboard?.writeText(`twinlog approve -r ${replica}.db ${c.op_id} --reviewer you`)}>
+                  <Copy aria-hidden="true" /> Copy
                 </button>
               </span>
             )}

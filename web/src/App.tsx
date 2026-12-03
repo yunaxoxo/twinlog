@@ -36,7 +36,7 @@ export function App() {
     <main className="shell">
       <header className="top">
         <h1>
-          <img className="mark" src="./favicon.svg" alt="" width={22} height={22} />twinlog <span>split-brain lab</span>
+          <img className="mark" src="./mark.svg" alt="" width={22} height={22} />twinlog <span>split-brain lab</span>
         </h1>
         <p className="source" role="status">
           {source.sample === null
@@ -47,29 +47,31 @@ export function App() {
         </p>
       </header>
 
-      <p className="lede">
-        Replicas of one dataset, edited offline. Each keeps an append-only log; syncing exchanges the entries the other
-        lacks, and edits by AI agents wait in quarantine until a person approves them.
-      </p>
-
-      <Divergence replicas={replicas} roots={roots} selected={selected} onSelect={(i) => {
-          setSelected(i);
-          // The replica's history and quarantine sit below the fold; bring them to the reader.
-          const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
-          requestAnimationFrame(() => document.getElementById("inside")?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" }));
-        }} />
-
-      <Network lab={source.lab} sample={source.sample} onChange={() => void reload()} />
+      <div className="layout">
+        <Divergence replicas={replicas} roots={roots} selected={selected} onSelect={(i) => {
+            setSelected(i);
+            // The replica's history and quarantine sit below the fold; bring them to the reader.
+            const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+            requestAnimationFrame(() => document.getElementById("inside")?.scrollIntoView({ behavior: smooth ? "smooth" : "auto", block: "start" }));
+          }} />
+        <aside className="side">
+          <p className="lede">
+            Replicas of one dataset, edited offline. Each keeps an append-only log; syncing exchanges the entries the other
+            lacks, and edits by AI agents wait in quarantine until a person approves them.
+          </p>
+          <Network lab={source.lab} sample={source.sample} onChange={() => void reload()} />
+        </aside>
+      </div>
 
       {replica && (
         <>
           <h2 className="inside" id="inside">Inside {replica.name}</h2>
           <div className="pair">
-            <section aria-labelledby="travel-h">
+            <section aria-labelledby="travel-h" className="panel">
               <h2 id="travel-h">Time travel</h2>
               <TimeTravel source={source} replica={replica} />
             </section>
-            <section aria-labelledby="q-h">
+            <section aria-labelledby="q-h" className="panel">
               <h2 id="q-h">Quarantine</h2>
               <Quarantine
                 source={source}

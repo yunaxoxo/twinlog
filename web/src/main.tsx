@@ -1,8 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "@fontsource-variable/newsreader/opsz.css";
-import "@fontsource-variable/newsreader/opsz-italic.css";
-import "@fontsource-variable/geist-mono";
+import "@fontsource/gloock";
+import "@fontsource-variable/martian-mono/standard.css";
 import { App } from "./App";
 import "./index.css";
 
