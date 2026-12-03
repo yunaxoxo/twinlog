@@ -52,7 +52,7 @@ export function Divergence({ replicas, roots, selected, onSelect }: Props) {
                       <span className="replica-meta">
                         {r.committed.length} entries{pending > 0 ? ` · ${pending} to review` : ""}
                       </span>
-                      <span className="replica-meta mono" title={roots?.[r.name]}>
+                      <span className="replica-meta mono">
                         root {roots?.[r.name]?.slice(0, 8) ?? "…"}
                       </span>
                     </button>

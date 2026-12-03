@@ -123,8 +123,9 @@ h3 { margin: 0; font-size: var(--text-md); }
 .matrix .replica-col { width: 1%; padding: var(--space-1); text-align: center; }
 .replica-col button { display: grid; gap: 2px; justify-items: center; width: 100%; min-width: 132px; min-height: 0; padding: var(--space-2) var(--space-3);
   border-color: transparent; background: none; }
-.replica-col button:hover:not([aria-pressed="true"]) { background: var(--accent-wash); }
-.replica-col button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
+/* Listed with the ancestor so they outrank the global button:hover, which would blank the selected fill */
+.matrix .replica-col button:hover:not(:disabled) { background: var(--accent-wash); border-color: transparent; }
+.matrix .replica-col button[aria-pressed="true"], .matrix .replica-col button[aria-pressed="true"]:hover { background: var(--accent); border-color: var(--accent); }
 .replica-col button[aria-pressed="true"] :is(.replica-name, .replica-meta) { color: var(--on-accent); }
 .replica-name { font-size: var(--text-sm); font-weight: 700; color: var(--text); }
 .replica-meta { white-space: nowrap; font-size: 11px; font-weight: 400; line-height: 1.35; color: var(--text-3); }
